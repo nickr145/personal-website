@@ -22,10 +22,6 @@ const NAV_SECTIONS = [
 export function Masthead({ currentPage, onNavigate, onSectionFlip }: MastheadProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const today = new Date().toLocaleDateString('en-US', {
-    month: 'long', day: 'numeric', year: 'numeric',
-  });
-
   const handleSectionClick = (id: string) => {
     setMenuOpen(false);
     if (currentPage !== 'home') {
@@ -51,7 +47,6 @@ export function Masthead({ currentPage, onNavigate, onSectionFlip }: MastheadPro
       </nav>
 
       <div className="masthead-right">
-        <span className="masthead-date">{today}</span>
         <ThemeDropdown />
         <button
           className="masthead-hamburger"
