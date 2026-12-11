@@ -1,7 +1,7 @@
 import * as strings from "./projectStrings";
 import efficientTokenizerImage from "../data/images/efficient-tokenizer.webp";
 import fit4MeImage from "../data/images/fit4me.png";
-import skystoneImage from "../data/images/skystone.png";
+import sigilstoneImage from "../data/images/sigilstone.webp";
 import lazLogo from "../data/images/laz-logo.png";
 import expTrackerImage from "../data/images/expense-tracker.webp";
 import rrpsImage from "../data/images/rrps.png";
@@ -12,6 +12,9 @@ import citymindImage from "../data/images/citymind.webp";
 import fincragImage from "../data/images/fincrag.jpg";
 import aMGSPImage from "../data/images/aMGSP.jpg";
 import dEDOSImage from "../data/images/dEDOS.jpg";
+import worldMarketImage from "../data/images/worldmarket.webp";
+import htapRouterImage from "../data/images/htap-router.webp";
+import skewTImage from "../data/images/skew-t.webp";
 
 export type Project = {
   title: string;
@@ -35,6 +38,22 @@ export function formatProjectDate(date: string): string {
 }
 
 export const projects: Project[] = [
+  {
+    title: strings.htapRouterTitle,
+    description: strings.htapRouterDescription,
+    tags: strings.htapRouterTags,
+    repo: strings.htapRouterRepo,
+    image: htapRouterImage,
+    date: "2026-10",
+  },
+  {
+    title: strings.worldMarketTitle,
+    description: strings.worldMarketDescription,
+    tags: strings.worldMarketTags,
+    repo: strings.worldMarketRepo,
+    image: worldMarketImage,
+    date: "2026-10",
+  },
   {
     title: strings.dEDOSTitle,
     description: strings.dEDOSDescription,
@@ -60,6 +79,14 @@ export const projects: Project[] = [
     date: "2026-08",
   },
   {
+    title: strings.skewTTitle,
+    description: strings.skewTDescription,
+    tags: strings.skewTTags,
+    repo: strings.skewTRepo,
+    image: skewTImage,
+    date: "2026-06",
+  },
+  {
     title: strings.efficientTokenizerTitle,
     description: strings.efficientTokenizerDescription,
     tags: strings.efficientTokenizerTags,
@@ -73,7 +100,7 @@ export const projects: Project[] = [
     tags: strings.newsEdgeTags,
     repo: strings.newsEdgeRepo,
     image: newsedgeImage,
-    date: "2026-08",
+    date: "2026-11",
   },
   {
     title: strings.cityMindTitle,
@@ -116,12 +143,12 @@ export const projects: Project[] = [
     date: "2025-07",
   },
   {
-    title: strings.skystonesTitle,
-    description: strings.skystonesDescription,
-    tags: strings.skystonesTags,
-    repo: strings.skystonesRepo,
-    image: skystoneImage,
-    date: "2024-11",
+    title: strings.sigilstoneTitle,
+    description: strings.sigilstoneDescription,
+    tags: strings.sigilstoneTags,
+    repo: strings.sigilstoneRepo,
+    image: sigilstoneImage,
+    date: "2026-11",
   },
   {
     title: strings.chessTitle,

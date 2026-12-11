@@ -1,5 +1,41 @@
 // projectStrings.tsx
 
+// Option Portfolio Skew-t
+export const skewTTitle = "Option Portfolio Optimization - Skew-Elliptical t Returns";
+export const skewTDescription =
+`
+A Python replication of Sung and Pirvu (2026), which optimizes option portfolios when the underlying returns follow a skew-elliptical t-distribution instead of a normal. Normal assumptions understate tail risk, so the pipeline fits a multivariate skew-t to real return data by maximum likelihood, capturing heavy tails (low degrees of freedom) and asymmetry.
+Option payoffs are handled with Black-Scholes Greeks and a delta-gamma approximation, which lets the paper's closed-form results give optimal weights for Sharpe ratio and return-to-VaR maximization without simulation. A constrained variant adds box bounds for practical trading. The package is validated with put-call parity, parameter recovery, and convergence tests, and ships with examples and a pip-installable setup.
+`
+export const skewTTags = [
+  "Python", "NumPy", "SciPy", "Pandas", "Quantitative Finance", "Portfolio Optimization", "Options Pricing", "Black-Scholes", "Skew-t Distribution", "Maximum Likelihood Estimation", "Value at Risk", "Research Replication"
+]
+export const skewTRepo = "https://github.com/nickr145/option-portfolio-skew-t";
+
+// HTAP Router
+export const htapRouterTitle = "HTAP Router - Hybrid Transactional/Analytical Query Routing";
+export const htapRouterDescription =
+`
+A Java 21 and Spring Boot service that splits a workload between PostgreSQL for low-latency operational writes and point lookups, and an embedded DuckDB engine for columnar aggregations. A query router sends each request to the right engine by type, so analytical scans never compete with transactional traffic.
+Analytics stay fresh through an incremental sync that pulls new PostgreSQL rows via jOOQ using a monotonic sequence column as the watermark, then bulk loads them into DuckDB with an appender on a duplicated connection. That gives snapshot isolation, so concurrent readers never see a half-loaded table, and overlapping syncs are rejected instead of queued. Account dashboards fan out across virtual threads with StructuredTaskScope. Benchmarked locally on 50k transactions, the watermark sync cut a repeat sync with no new rows from about 7.2s to 47ms.
+`
+export const htapRouterTags = [
+  "Java 21", "Spring Boot", "PostgreSQL", "DuckDB", "jOOQ", "HTAP", "Virtual Threads", "Structured Concurrency", "HikariCP", "Gradle", "Docker", "Performance Benchmarking"
+]
+export const htapRouterRepo = "https://github.com/nickr145/htap-router";
+
+// WorldMarket Screener
+export const worldMarketTitle = "WorldMarket - Market Attractiveness Screener";
+export const worldMarketDescription =
+`
+A local screener that takes a short company description and shows how listed companies in about 30 countries have recently performed across four industries: software and IT, healthcare and pharma, retail and e-commerce, and non-bank financial services. Each market gets revenue growth and downside price volatility estimates with within-industry ranks, 80% prediction intervals, and a plain label such as strong momentum or elevated volatility. It is built only from free data: yfinance, the World Bank, and the IMF.
+The modelling follows a pre-registered protocol with country-grouped cross-validation and leakage tests. In these data, momentum and volatility persist, with downside volatility the strongest signal (R2 0.36), while macro features and boosted models added no detectable value over simple baselines and were not promoted. A Streamlit dashboard lets Claude parse the description and narrate results, and a model card documents the scope limits and the bugs found along the way.
+`
+export const worldMarketTags = [
+  "Python", "Streamlit", "yfinance", "World Bank API", "IMF DataMapper", "scikit-learn", "LightGBM", "XGBoost", "Prediction Intervals", "Cross-Validation", "Claude API", "Pytest"
+]
+export const worldMarketRepo = "https://github.com/nickr145/worldmarket-screener";
+
 // Distributed Event-Driven Order System
 export const dEDOSTitle = "Distributed Event-Driven Order System - Transactional Outbox Pattern";
 export const dEDOSDescription = 
@@ -68,37 +104,28 @@ export const efficientTokenizerTags = [
 ];
 
 // NewsEdge
-export const newsEdgeTitle = "NewsEdge - Real-Time Market Sentiment Intelligence";
+export const newsEdgeTitle = "NewsEdge - Stock News Sentiment on Web and iOS";
 export const newsEdgeDescription =
 `
-NewsEdge is a real-time stock news sentiment platform that combines live market news ingestion, financial NLP, machine learning predictions, and risk analytics into an interactive React dashboard. The platform streams stock-related news through Alpaca News WebSocket, supports historical backfill through REST and web scraping, and filters articles by ticker relevance to reduce noisy cross-market results.
-The backend uses Redis Streams and Celery workers for asynchronous ingestion, scoring, persistence, and model workflows, with PostgreSQL or SQLite for storing articles, sentiment scores, predictions, and price labels. NewsEdge applies FinBERT for financial-domain sentiment analysis, with VADER as a fallback, and uses an XGBoost prediction model powered by sentiment features and technical indicators such as RSI, momentum, Bollinger Band position, and volume ratio. The dashboard visualizes live news, sentiment trends, price overlays, prediction signals, SHAP explanations, watchlists, and risk metrics including volatility, beta, drawdown, and cumulative return.
+NewsEdge turns headlines for a watchlist you choose into recency-weighted sentiment, risk metrics, and a RISE/STABLE/FALL signal. It ships as a React web app on Vercel and a native SwiftUI iOS app with a home-screen widget, and both run without a backend of their own. Prices and news come from keyless public sources (Yahoo Finance, Nasdaq historical quotes, Google News RSS), with a single allow-listed Vercel Function proxying requests the browser cannot make directly.
+The iOS client does everything on device: it accrues up to 90 days of news locally, scores sentiment with FinBERT running in Core ML, and computes relevance, risk, and the prediction rule itself. The web app uses VADER in the browser. Both group headlines into events so one story counts as one vote, damp storylines that dominate coverage, and classify news that never names the company (leadership, supply chain, sector, competitor, macro) into weighted channels. Shared tuning data keeps the two clients in sync, and MiniLM embeddings for semantic grouping are in progress.
 `;
 export const newsEdgeTags = [
-  "AI", 
-  "FinTech", 
-  "Stock Market", 
-  "Sentiment Analysis", 
-  "Financial NLP", 
-  "React", 
-  "Vite", 
-  "FastAPI", 
-  "Python", 
-  "Alpaca API", 
-  "WebSockets", 
-  "Redis Streams", 
-  "Celery", 
-  "PostgreSQL", 
-  "SQLite", 
-  "FinBERT", 
-  "VADER", 
-  "XGBoost", 
-  "SHAP", 
-  "Risk Analytics", 
-  "Machine Learning", 
-  "Docker", 
-  "Alembic", 
-  "Pytest"
+  "iOS",
+  "SwiftUI",
+  "WidgetKit",
+  "Core ML",
+  "FinBERT",
+  "React",
+  "Vite",
+  "Vercel",
+  "Sentiment Analysis",
+  "Financial NLP",
+  "FinTech",
+  "Stock Market",
+  "Risk Analytics",
+  "Embeddings",
+  "Vitest"
 ];
 export const newsEdgeRepo = "https://github.com/nickr145/news-edge";
 
@@ -233,19 +260,15 @@ export const cropTags = [
 ];
 export const cropRepo = "https://github.com/nickr145/ml-crop-yield-prediction";
 
-// Skystones
-export const skystonesTitle = "Skystones (SwiftUI)";
-export const skystonesDescription = 
+// Sigilstone
+export const sigilstoneTitle = "Sigilstone (SwiftUI)";
+export const sigilstoneDescription = 
 `
-A turn-based strategy game inspired by SkyStones, featuring both 
-Player vs Computer (PVC) and Player vs Player (PVP) modes. 
-It includes multiple difficulty levels to challenge players of all skill levels, 
-a score box for tracking progress and performance, and immersive audio effects to 
-enhance gameplay. The game combines tactical decision-making with strategic planning, 
-offering an engaging and competitive experience.
+A native iOS tile-placement strategy game built with SwiftUI. Two players place tiles on a 3x3 board, each tile carrying four directional strength values, and a placement captures any adjacent enemy tile whose facing edge it beats. Whoever controls the most tiles when the board fills wins. It supports Player vs Player and Player vs Computer modes with difficulty-specific piece sets, matching music, and an animated board.
+Each of the six AI levels is a different algorithm rather than a stat tweak, from random and corner-preferring heuristics through greedy capture and full move simulation. Level 6 adds opponent lookahead, scoring each move by captures gained minus the opponent's best counter-capture, a depth-1 minimax. Game state lives in a single view model over a flat nine-cell board, and the project has no external dependencies and a CI workflow.
 `
-export const skystonesTags = ["SwiftUI", "iOS", "Game Development", "MVVM", "Game AI"];
-export const skystonesRepo = "https://github.com/yourname/skystones";
+export const sigilstoneTags = ["SwiftUI", "iOS", "Game Development", "MVVM", "Game AI", "Minimax", "XCTest", "GitHub Actions"];
+export const sigilstoneRepo = "https://github.com/nickr145/Sigilstone";
 
 // Password Generator
 export const pwgenTitle = "Password Generator";
