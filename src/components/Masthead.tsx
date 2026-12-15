@@ -19,10 +19,16 @@ const NAV_SECTIONS = [
   { id: 'sketchbook',  label: 'Sketchbook' },
 ];
 
+/** Plain left-clicks navigate in-app; modified clicks (new tab, copy link) use the real href. */
+const isPlainClick = (e: MouseEvent) =>
+  e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+
 export function Masthead({ currentPage, onNavigate, onSectionFlip }: MastheadProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const handleSectionClick = (id: string) => {
+  const handleSectionClick = (e: MouseEvent, id: string) => {
+    if (!isPlainClick(e)) return;
+    e.preventDefault();
     setMenuOpen(false);
     if (currentPage !== 'home') {
       onNavigate('home');
@@ -34,15 +40,21 @@ export function Masthead({ currentPage, onNavigate, onSectionFlip }: MastheadPro
 
   return (
     <header className="newspaper-masthead">
-      <button className="masthead-brand" onClick={() => { onNavigate('home'); setMenuOpen(false); }}>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <a
+        className="masthead-brand"
+        href="/"
+        aria-label="Nicholas Rebello, home"
+        onClick={(e) => { if (!isPlainClick(e)) return; e.preventDefault(); onNavigate('home'); setMenuOpen(false); }}
+      >
         NJR
-      </button>
+      </a>
 
-      <nav className="masthead-nav">
+      <nav className="masthead-nav" aria-label="Sections">
         {NAV_SECTIONS.map(({ id, label }) => (
-          <button key={id} onClick={() => handleSectionClick(id)}>
+          <a key={id} href={`/#${id}`} onClick={(e) => handleSectionClick(e, id)}>
             {label}
-          </button>
+          </a>
         ))}
       </nav>
 
@@ -69,9 +81,9 @@ export function Masthead({ currentPage, onNavigate, onSectionFlip }: MastheadPro
       {menuOpen && (
         <nav className="mobile-nav-drawer" aria-label="Mobile navigation">
           {NAV_SECTIONS.map(({ id, label }) => (
-            <button key={id} className="mobile-nav-item" onClick={() => handleSectionClick(id)}>
+            <a key={id} href={`/#${id}`} className="mobile-nav-item" onClick={(e) => handleSectionClick(e, id)}>
               {label}
-            </button>
+            </a>
           ))}
         </nav>
       )}

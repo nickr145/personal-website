@@ -1,10 +1,15 @@
 import { useState, useEffect, useRef } from 'preact/hooks';
-import { NewspaperHeroCanvas } from './NewspaperHero';
+import { useMotion } from '../contexts/MotionContext';
+import { projects } from '../data/projects';
 import profilePicture from '../data/images/profilePicture.jpg';
 
-const TODAY = new Date().toLocaleDateString('en-US', {
+
+const NOW = new Date();
+const TODAY = NOW.toLocaleDateString('en-US', {
   weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
 });
+// Issue number = day of the year, so every day is a fresh edition.
+const ISSUE_NO = Math.floor((NOW.getTime() - new Date(NOW.getFullYear(), 0, 0).getTime()) / 86400000);
 
 const ROLE_TITLES = [
   'Software Engineer',
@@ -22,10 +27,12 @@ function StatCounter({ target, suffix = '', label }: { target: number; suffix?: 
   const [count, setCount] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   const triggered = useRef(false);
+  const { reduceMotion } = useMotion();
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (reduceMotion) { setCount(target); return; }
     const obs = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting || triggered.current) return;
       triggered.current = true;
@@ -42,7 +49,7 @@ function StatCounter({ target, suffix = '', label }: { target: number; suffix?: 
     }, { threshold: 0.5 });
     obs.observe(el);
     return () => obs.disconnect();
-  }, [target]);
+  }, [target, reduceMotion]);
 
   return (
     <div ref={ref} className="stat-item">
@@ -55,10 +62,17 @@ function StatCounter({ target, suffix = '', label }: { target: number; suffix?: 
 export function FrontPage() {
   const [displayed, setDisplayed] = useState('');
   const [typing, setTyping] = useState(true);
-  const [roleIndex, setRoleIndex] = useState(0);
   const [inkFading, setInkFading] = useState(false);
+  const { reduceMotion } = useMotion();
 
   useEffect(() => {
+    // Reduced motion: show the first title and keep it, no typing or cycling.
+    if (reduceMotion) {
+      setDisplayed(ROLE_TITLES[0]);
+      setTyping(false);
+      setInkFading(false);
+      return;
+    }
     let cancelled = false;
     let timeout: number | undefined;
 
@@ -71,7 +85,6 @@ export function FrontPage() {
       queue(() => {
         if (cancelled) return;
         const nextIndex = (currentIndex + 1) % ROLE_TITLES.length;
-        setRoleIndex(nextIndex);
         typeRole(nextIndex);
       }, INK_FADE_MS);
     };
@@ -107,23 +120,32 @@ export function FrontPage() {
       cancelled = true;
       if (timeout) window.clearTimeout(timeout);
     };
-  }, []);
+  }, [reduceMotion]);
 
   return (
     <div className="front-page">
-      <NewspaperHeroCanvas />
-
       <div className="front-content">
 
         {/* ── Masthead ── */}
         <div className="front-masthead-block" aria-label="Newspaper masthead">
           <div className="front-thick-rule" />
-          <p className="front-masthead-title">Nicholas Rebello</p>
-          <p
-            className={`front-masthead-role${inkFading ? ' front-masthead-role--fading' : ''}`}
-            aria-live="polite"
-          >
-            <span className="front-title-type" aria-label={ROLE_TITLES[roleIndex]}>
+          <div className="front-ears">
+            <span>Vol. {NOW.getFullYear()} &middot; No. {ISSUE_NO}</span>
+            <span className="front-ears-mid">Late Edition</span>
+            <span>Price: free to read</span>
+          </div>
+          {/* Each letter drifts on its own delay, like a moving photograph; the label keeps it one name for screen readers. */}
+          <h1 className="front-masthead-title" aria-label="Nicholas Rebello">
+            {[...'Nicholas Rebello'].map((ch, i) => (
+              <span key={i} className="name-ch" aria-hidden="true" style={`--i:${i}`}>
+                {ch === ' ' ? ' ' : ch}
+              </span>
+            ))}
+          </h1>
+          <p className={`front-masthead-role${inkFading ? ' front-masthead-role--fading' : ''}`}>
+            {/* The cycling text is decorative; assistive tech gets one stable title. */}
+            <span className="sr-only">{ROLE_TITLES[0]}</span>
+            <span className="front-title-type" aria-hidden="true">
               <span className="front-title-text">{displayed}</span>
               {typing && <span className="typewriter-cursor" aria-hidden="true" />}
             </span>
@@ -142,12 +164,18 @@ export function FrontPage() {
         <div className="front-story">
           {/* Photo column */}
           <div className="front-story-photo">
-            <img src={profilePicture} alt="Nicholas Rebello" className="front-photo-img" />
-            <p className="front-photo-caption">N. Rebello · ON, Canada</p>
+            <div className="front-photo-frame">
+              <img src={profilePicture} alt="Nicholas Rebello" className="front-photo-img" />
+            </div>
+            <p className="front-photo-caption">The author, photographed in Ontario</p>
           </div>
 
           {/* Article column */}
           <div className="front-story-text">
+
+            <p className="front-kicker">Front Page &middot; Special Report</p>
+            <h2 className="front-lead-headline">Turning complex ideas into useful systems that solve real problems</h2>
+            <p className="front-byline">By Nicholas Rebello, Staff Writer</p>
 
             <p className="front-body">
               Hi, I'm Nicholas.
@@ -164,7 +192,7 @@ export function FrontPage() {
             <div className="front-stats">
               <StatCounter target={5} suffix="+" label="Years Coding" />
               <StatCounter target={3} label="Internship Terms" />
-              <StatCounter target={9} label="Projects Shipped" />
+              <StatCounter target={projects.length} label="Projects Built" />
               <StatCounter target={2} label="Degrees" />
             </div>
 

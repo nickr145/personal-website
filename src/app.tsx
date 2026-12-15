@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'preact/hooks';
+import { useState, useEffect, useRef } from 'preact/hooks';
+import { useMotion } from './contexts/MotionContext';
 import { Masthead } from './components/Masthead';
 import { NewspaperPage } from './components/NewspaperPage';
 import { ProjectsCollection } from './components/ProjectsCollection';
@@ -37,29 +38,36 @@ const KONAMI = [
   'b','a',
 ];
 
-export function App() {
-  const [currentPage, setCurrentPage] = useState<Page>(
-    () => pathToPage(window.location.pathname)
-  );
-  const [loading, setLoading] = useState(
-    () => currentPage === 'home' && window.location.hash === ''
-  );
-  const [currentSlug, setCurrentSlug] = useState<string | null>(
-    () => pathToSlug(window.location.pathname)
-  );
-  const [progress, setProgress] = useState(0);
-  const [inkActive, setInkActive] = useState(false);
-
-  // Reading progress bar
+// Updates the bar's width directly so scrolling never re-renders the whole app.
+function ReadingProgress() {
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const update = () => {
       const scrolled = document.documentElement.scrollTop || document.body.scrollTop;
       const height = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(height > 0 ? (scrolled / height) * 100 : 0);
+      if (ref.current) ref.current.style.width = `${height > 0 ? (scrolled / height) * 100 : 0}%`;
     };
+    update();
     window.addEventListener('scroll', update, { passive: true });
     return () => window.removeEventListener('scroll', update);
   }, []);
+  return <div ref={ref} className="reading-progress" aria-hidden="true" />;
+}
+
+export function App() {
+  const { reduceMotion } = useMotion();
+  const scrollBehavior: ScrollBehavior = reduceMotion ? 'auto' : 'smooth';
+  const [currentPage, setCurrentPage] = useState<Page>(
+    () => pathToPage(window.location.pathname)
+  );
+  // The intro plays once per browser session, and never when linking straight to a section.
+  const [loading, setLoading] = useState(
+    () => currentPage === 'home' && window.location.hash === '' && !sessionStorage.getItem('intro-seen')
+  );
+  const [currentSlug, setCurrentSlug] = useState<string | null>(
+    () => pathToSlug(window.location.pathname)
+  );
+  const [inkActive, setInkActive] = useState(false);
 
   // Konami code → ink splatter easter egg
   useEffect(() => {
@@ -81,7 +89,7 @@ export function App() {
     const section = window.location.hash.slice(1);
     if (section) {
       setTimeout(() => {
-        document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById(section)?.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
       }, 100);
     }
   }, [loading]);
@@ -104,7 +112,7 @@ export function App() {
   const scrollToSection = (sectionId: string) => {
     window.history.pushState({}, '', `/#${sectionId}`);
     setTimeout(() => {
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
     }, 50);
   };
 
@@ -116,7 +124,7 @@ export function App() {
       const section = window.location.hash.slice(1);
       if (section) {
         setTimeout(() => {
-          document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          document.getElementById(section)?.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
         }, 100);
       }
     };
@@ -124,7 +132,7 @@ export function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  if (loading) return <LoadingScreen onDone={() => setLoading(false)} />;
+  if (loading) return <LoadingScreen onDone={() => { sessionStorage.setItem('intro-seen', '1'); setLoading(false); }} />;
 
   const inkSplatter = inkActive && (
     <EasterEgg onDone={() => setInkActive(false)} />
@@ -157,9 +165,9 @@ export function App() {
 
   return (
     <>
-      <div className="reading-progress" style={{ width: `${progress}%` }} />
+      <ReadingProgress />
       {masthead}
-      <main>
+      <main id="main" tabIndex={-1}>
         <NewspaperPage
           onViewAllProjects={() => navigate('projects')}
           onViewAllPhotos={() => navigate('photography')}

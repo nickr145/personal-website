@@ -10,7 +10,7 @@ export function SketchbookCollection({ onBack }: SketchbookCollectionProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   return (
-    <main className="layout-root">
+    <main id="main" tabIndex={-1} className="layout-root">
       <div className="projects-collection-header">
         <button
           className="back-button"

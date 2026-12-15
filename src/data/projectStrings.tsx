@@ -8,7 +8,7 @@ A Python replication of Sung and Pirvu (2026), which optimizes option portfolios
 Option payoffs are handled with Black-Scholes Greeks and a delta-gamma approximation, which lets the paper's closed-form results give optimal weights for Sharpe ratio and return-to-VaR maximization without simulation. A constrained variant adds box bounds for practical trading. The package is validated with put-call parity, parameter recovery, and convergence tests, and ships with examples and a pip-installable setup.
 `
 export const skewTTags = [
-  "Python", "NumPy", "SciPy", "Pandas", "Quantitative Finance", "Portfolio Optimization", "Options Pricing", "Black-Scholes", "Skew-t Distribution", "Maximum Likelihood Estimation", "Value at Risk", "Research Replication"
+  "Skew-t Distribution", "Quantitative Finance", "Options Pricing", "Value at Risk", "Maximum Likelihood Estimation", "Portfolio Optimization", "Research Replication", "Python", "Black-Scholes", "NumPy", "SciPy", "Pandas"
 ]
 export const skewTRepo = "https://github.com/nickr145/option-portfolio-skew-t";
 
@@ -20,7 +20,7 @@ A Java 21 and Spring Boot service that splits a workload between PostgreSQL for 
 Analytics stay fresh through an incremental sync that pulls new PostgreSQL rows via jOOQ using a monotonic sequence column as the watermark, then bulk loads them into DuckDB with an appender on a duplicated connection. That gives snapshot isolation, so concurrent readers never see a half-loaded table, and overlapping syncs are rejected instead of queued. Account dashboards fan out across virtual threads with StructuredTaskScope. Benchmarked locally on 50k transactions, the watermark sync cut a repeat sync with no new rows from about 7.2s to 47ms.
 `
 export const htapRouterTags = [
-  "Java 21", "Spring Boot", "PostgreSQL", "DuckDB", "jOOQ", "HTAP", "Virtual Threads", "Structured Concurrency", "HikariCP", "Gradle", "Docker", "Performance Benchmarking"
+  "HTAP", "Virtual Threads", "Structured Concurrency", "DuckDB", "PostgreSQL", "Java 21", "Performance Benchmarking", "Spring Boot", "jOOQ", "HikariCP", "Gradle", "Docker"
 ]
 export const htapRouterRepo = "https://github.com/nickr145/htap-router";
 
@@ -32,7 +32,7 @@ A local screener that takes a short company description and shows how listed com
 The modelling follows a pre-registered protocol with country-grouped cross-validation and leakage tests. In these data, momentum and volatility persist, with downside volatility the strongest signal (R2 0.36), while macro features and boosted models added no detectable value over simple baselines and were not promoted. A Streamlit dashboard lets Claude parse the description and narrate results, and a model card documents the scope limits and the bugs found along the way.
 `
 export const worldMarketTags = [
-  "Python", "Streamlit", "yfinance", "World Bank API", "IMF DataMapper", "scikit-learn", "LightGBM", "XGBoost", "Prediction Intervals", "Cross-Validation", "Claude API", "Pytest"
+  "Prediction Intervals", "Cross-Validation", "Claude API", "Streamlit", "scikit-learn", "LightGBM", "Python", "yfinance", "XGBoost", "World Bank API", "IMF DataMapper", "Pytest"
 ]
 export const worldMarketRepo = "https://github.com/nickr145/worldmarket-screener";
 
@@ -47,7 +47,7 @@ A background outbox worker polls for unpublished records and publishes OrderPlac
 containerized for local development (Postgres and RabbitMQ via Docker Compose), with EF Core migrations applied automatically on startup.
 `
 export const dEDOSTags = [
-  ".NET", "C#", "PostgreSQL", "RabbitMQ", "MassTransit", "Event-Driven Architecture", "Microservices", "Transactional Outbox Pattern", "Docker", "Entity Framework Core", "Distributed Systems"
+  "Transactional Outbox Pattern", "Event-Driven Architecture", ".NET", "RabbitMQ", "MassTransit", "PostgreSQL", "Distributed Systems", "Microservices", "C#", "Docker", "Entity Framework Core"
 ]
 export const dEDOSRepo = "https://github.com/nickr145/OrderSystem";
 
@@ -63,7 +63,7 @@ explicit asynchronous reactor state machine on gRPC's completion queue API. Benc
 than the synchronous unary baseline.
 `
 export const aMGSPTags = [
-  "C++20", "gRPC", "Protobuf", "CMake", "Boost", "Lock-Free Programming", "Concurrency", "Systems Programming", "Networking", "Asynchronous I/O", "Performance Benchmarking"
+  "Lock-Free Programming", "C++20", "gRPC", "Asynchronous I/O", "Concurrency", "Systems Programming", "Performance Benchmarking", "Networking", "Protobuf", "CMake", "Boost"
 ]
 export const aMGSPRepo = "https://github.com/nickr145/AsyncMultiplexedgRPCStreamingProxy";
 
@@ -79,7 +79,7 @@ speedup over sequential execution. Evaluation uses a custom numeric-tolerance me
 backend, a Streamlit demo UI, and a benchmark suite comparing CRAG against a naive RAG baseline.
 `
 export const finCragTags = [
-  "Python", "LangGraph", "Claude API", "Retrieval-Augmented Generation", "Financial NLP", "Hybrid Retrieval", "BM25", "Sentence Transformers", "SEC EDGAR API", "FastAPI", "Streamlit", "Async", "Pytest"
+  "Retrieval-Augmented Generation", "Hybrid Retrieval", "LangGraph", "Claude API", "Financial NLP", "BM25", "Sentence Transformers", "Python", "SEC EDGAR API", "FastAPI", "Streamlit", "Async", "Pytest"
 ]
 export const finCragRepo = "https://github.com/nickr145/crag-finqa";
 
@@ -91,16 +91,7 @@ Designed a significance-aware Byte-Pair Encoding tokenizer using entropy-weighte
 Built a comprehensive benchmarking suite and token importance analysis pipeline using attention-based and gradient-based methods to interpret how the tokenizer interacts with downstream model behaviour.
 `;
 export const efficientTokenizerTags = [
-  "Python",
-  "PyTorch",
-  "NumPy",
-  "Pandas",
-  "Matplotlib",
-  "NLP",
-  "Tokenization",
-  "Information Theory",
-  "Transformers",
-  "Benchmarking",
+  "Tokenization", "Information Theory", "NLP", "Transformers", "PyTorch", "Benchmarking", "Python", "NumPy", "Pandas", "Matplotlib"
 ];
 
 // NewsEdge
@@ -111,21 +102,7 @@ NewsEdge turns headlines for a watchlist you choose into recency-weighted sentim
 The iOS client does everything on device: it accrues up to 90 days of news locally, scores sentiment with FinBERT running in Core ML, and computes relevance, risk, and the prediction rule itself. The web app uses VADER in the browser. Both group headlines into events so one story counts as one vote, damp storylines that dominate coverage, and classify news that never names the company (leadership, supply chain, sector, competitor, macro) into weighted channels. Shared tuning data keeps the two clients in sync, and MiniLM embeddings for semantic grouping are in progress.
 `;
 export const newsEdgeTags = [
-  "iOS",
-  "SwiftUI",
-  "WidgetKit",
-  "Core ML",
-  "FinBERT",
-  "React",
-  "Vite",
-  "Vercel",
-  "Sentiment Analysis",
-  "Financial NLP",
-  "FinTech",
-  "Stock Market",
-  "Risk Analytics",
-  "Embeddings",
-  "Vitest"
+  "Sentiment Analysis", "FinBERT", "Core ML", "SwiftUI", "Financial NLP", "React", "iOS", "WidgetKit", "Risk Analytics", "FinTech", "Embeddings", "Vercel", "Vite", "Stock Market", "Vitest"
 ];
 export const newsEdgeRepo = "https://github.com/nickr145/news-edge";
 
@@ -144,21 +121,7 @@ responsible governance, ensuring that sensitive information can be handled appro
 supporting faster, more informed decision-making.
 `
 export const cityMindTags = [
-  "AI", 
-  "Municipal Data", 
-  "Civic Tech", 
-  "Smart Cities", 
-  "React", 
-  "FastAPI", 
-  "Python", 
-  "SQLite", 
-  "LangGraph", 
-  "Claude Sonnet", 
-  "Conversational AI", 
-  "Data Governance", 
-  "Privacy-Aware AI", 
-  "Natural Language Querying", 
-  "Hackathon"
+  "Conversational AI", "LangGraph", "Privacy-Aware AI", "Natural Language Querying", "Claude Sonnet", "Municipal Data", "FastAPI", "React", "Civic Tech", "Smart Cities", "Data Governance", "Python", "SQLite", "Hackathon", "AI"
 ];
 export const cityMindRepo = "https://github.com/nickr145/city-mind"
 
@@ -175,19 +138,7 @@ contextual hints, optional bilingual responses, and automated post-call transcri
 and improve their communication skills.
 `
 export const openLineTags = [
-  "AI", 
-  "Voice AI", 
-  "FastAPI", 
-  "Python", 
-  "Claude API", 
-  "ElevenLabs", 
-  "Speech-to-Text", 
-  "Text-to-Speech", 
-  "React", "Web App", 
-  "Conversational AI", 
-  "Hackathon", 
-  "Accessibility", 
-  "Newcomer Support"
+  "Voice AI", "Conversational AI", "Claude API", "ElevenLabs", "Speech-to-Text", "Text-to-Speech", "Accessibility", "Newcomer Support", "FastAPI", "React", "Python", "Web App", "Hackathon", "AI"
 ];
 export const openLineRepo = "https://github.com/nickr145/open-line";
 
@@ -201,13 +152,7 @@ By analyzing historical game data, the agent identifies trends and adjusts its p
 over multiple rounds. This project showcases the application of machine learning techniques in game theory and strategic decision-making.
 `
 export const rrpsTags = [
-  "python",
-  "machine learning",
-  "reinforcement learning",
-  "game theory",
-  "statistical analysis",
-  "pattern recognition",
-  "strategic AI",
+  "game theory", "reinforcement learning", "pattern recognition", "strategic AI", "statistical analysis", "machine learning", "python"
 ];
 export const rrpsRepo = "https://github.com/nickr145/Repeated-Rock-Paper-Scissors-Agent";
 
@@ -222,16 +167,7 @@ RESTful APIs and WebSockets. Designed for scalability and seamless UX,
 it combines sleek design with strong backend performance.
 `
 export const fit4MeTags = [
-  "android",
-  "jetpack compose",
-  "kotlin",
-  "node.js",
-  "express.js",
-  "typescript",
-  "postgresql",
-  "prisma",
-  "socket.io",
-  "jwt auth",
+  "jetpack compose", "kotlin", "android", "socket.io", "node.js", "postgresql", "prisma", "typescript", "express.js", "jwt auth"
 ];
 export const fit4MeRepo = "https://github.com/grace-ful/cs446-team-project";
 
@@ -246,17 +182,7 @@ a dynamic risk scoring system to support sustainable farming decisions.
 This group effort showcased the power of predictive analytics in agriculture.
 `
 export const cropTags = [
-  "python",
-  "pandas",
-  "scikit-learn",
-  "random forest",
-  "lasso regression",
-  "neural nets",
-  "recurrent nns",
-  "lstm",
-  "tensorflow",
-  "data visualization",
-  "feature engineering",
+  "lstm", "random forest", "lasso regression", "feature engineering", "recurrent nns", "neural nets", "tensorflow", "python", "scikit-learn", "pandas", "data visualization"
 ];
 export const cropRepo = "https://github.com/nickr145/ml-crop-yield-prediction";
 
@@ -267,7 +193,7 @@ export const sigilstoneDescription =
 A native iOS tile-placement strategy game built with SwiftUI. Two players place tiles on a 3x3 board, each tile carrying four directional strength values, and a placement captures any adjacent enemy tile whose facing edge it beats. Whoever controls the most tiles when the board fills wins. It supports Player vs Player and Player vs Computer modes with difficulty-specific piece sets, matching music, and an animated board.
 Each of the six AI levels is a different algorithm rather than a stat tweak, from random and corner-preferring heuristics through greedy capture and full move simulation. Level 6 adds opponent lookahead, scoring each move by captures gained minus the opponent's best counter-capture, a depth-1 minimax. Game state lives in a single view model over a flat nine-cell board, and the project has no external dependencies and a CI workflow.
 `
-export const sigilstoneTags = ["SwiftUI", "iOS", "Game Development", "MVVM", "Game AI", "Minimax", "XCTest", "GitHub Actions"];
+export const sigilstoneTags = ["Game AI", "Minimax", "SwiftUI", "iOS", "Game Development", "MVVM", "XCTest", "GitHub Actions"];
 export const sigilstoneRepo = "https://github.com/nickr145/Sigilstone";
 
 // Password Generator
@@ -281,7 +207,7 @@ saved and can be accessed later through Face ID authentication, ensuring privacy
 security. Users can easily review their password history and have the option to clear 
 it with a confirmation prompt, providing full control over their data.
 `
-export const pwgenTags = ["SwiftUI", "iOS", "Security", "Biometric Auth", "Local Storage"];
+export const pwgenTags = ["Biometric Auth", "Security", "SwiftUI", "iOS", "Local Storage"];
 export const pwgenRepo = "https://github.com/nickr145/PasswordGenerator";
 
 // Expense Tracker
@@ -295,7 +221,7 @@ With built-in budget management tools, users can set spending limits and receive
 notifications when they approach their budget thresholds. The app also supports 
 data visualization through charts and graphs, providing insights into spending habits.
 `
-export const expTrackerTags = ["SwiftUI", "iOS", "Finance", "Data Visualization", "Local Storage", "Notifications"];
+export const expTrackerTags = ["Data Visualization", "Finance", "SwiftUI", "iOS", "Notifications", "Local Storage"];
 export const expTrackerRepo = "https://github.com/nickr145/ExpenseTracker";
 
 // Chess Engine
@@ -308,5 +234,5 @@ piece behavior, move validation, and board state management. Each component—fr
 to board representation—was designed as an independent, reusable module. This project showcases best practices 
 in OOP modularization, including separation of concerns, encapsulation, and maintainable code organization.
 `
-export const chessTags = ["C++", "OOP", "Game Logic", "Modular Design", "Clean Architecture", "Software Engineering"];
+export const chessTags = ["Clean Architecture", "Modular Design", "C++", "OOP", "Game Logic", "Software Engineering"];
 export const chessRepo = "https://github.com/nickr145/modular-chess-engine";

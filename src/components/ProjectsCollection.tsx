@@ -12,12 +12,29 @@ interface ProjectsCollectionProps {
 
 export function ProjectsCollection({ onBack }: ProjectsCollectionProps) {
   const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [showAllTags, setShowAllTags] = useState(false);
 
-  const allTags = [...new Set(projects.flatMap(p => p.tags))].sort();
-  const filtered = activeTag ? projects.filter(p => p.tags.includes(activeTag)) : projects;
+  // Case-insensitive: "Python" and "python" are one filter. Most-used tags come first.
+  const counts = new Map<string, { label: string; n: number }>();
+  projects.forEach(p => new Set(p.tags.map(t => t.toLowerCase())).forEach(key => {
+    const label = p.tags.find(t => t.toLowerCase() === key)!;
+    const prev = counts.get(key);
+    counts.set(key, { label: prev?.label ?? label, n: (prev?.n ?? 0) + 1 });
+  }));
+  const allTags = [...counts.entries()]
+    .sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0]))
+    .map(([key, v]) => ({ key, label: v.label }));
+  const TOP_TAGS = 12;
+  // Keep the active filter visible even when it sits outside the collapsed top list.
+  const visibleTags = showAllTags
+    ? allTags
+    : allTags.filter((t, i) => i < TOP_TAGS || t.key === activeTag);
+  const filtered = activeTag
+    ? projects.filter(p => p.tags.some(t => t.toLowerCase() === activeTag))
+    : projects;
 
   return (
-    <main className="layout-root">
+    <main id="main" tabIndex={-1} className="layout-root">
       <div className="projects-collection-header">
         <button
           className="back-button"
@@ -41,15 +58,23 @@ export function ProjectsCollection({ onBack }: ProjectsCollectionProps) {
           >
             All
           </button>
-          {allTags.map(tag => (
+          {visibleTags.map(tag => (
             <button
-              key={tag}
-              className={`tag-filter-btn${activeTag === tag ? ' active' : ''}`}
-              onClick={() => setActiveTag(t => t === tag ? null : tag)}
+              key={tag.key}
+              className={`tag-filter-btn${activeTag === tag.key ? ' active' : ''}`}
+              aria-pressed={activeTag === tag.key}
+              onClick={() => setActiveTag(t => t === tag.key ? null : tag.key)}
             >
-              {tag}
+              {tag.label}
             </button>
           ))}
+          <button
+            className="tag-filter-btn tag-filter-more"
+            aria-expanded={showAllTags}
+            onClick={() => setShowAllTags(s => !s)}
+          >
+            {showAllTags ? 'Show fewer' : `More (${allTags.length - TOP_TAGS})`}
+          </button>
         </div>
 
         <table className="projects-table">
@@ -68,8 +93,8 @@ export function ProjectsCollection({ onBack }: ProjectsCollectionProps) {
                 <td className="project-name-cell">{project.title}</td>
                 <td className="tags-cell">
                   <div className="tags-container">
-                    {project.tags.map(tag => (
-                      <span key={tag} className="tag">{tag}</span>
+                    {[...new Set(project.tags.map(t => t.toLowerCase()))].map(key => (
+                      <span key={key} className="tag">{project.tags.find(t => t.toLowerCase() === key)}</span>
                     ))}
                   </div>
                 </td>
@@ -106,7 +131,7 @@ export function ProjectsCollection({ onBack }: ProjectsCollectionProps) {
         </table>
 
         {filtered.length === 0 && (
-          <p style={{ fontFamily: 'EB Garamond, serif', color: 'var(--ink-fade)', padding: '2rem 0', textAlign: 'center' }}>
+          <p style={{ fontFamily: 'Source Serif 4, serif', color: 'var(--ink-fade)', padding: '2rem 0', textAlign: 'center' }}>
             No projects match that tag.
           </p>
         )}

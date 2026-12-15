@@ -47,6 +47,14 @@ export function WritingPost({ slug, onBack }: WritingPostProps) {
     return extractToc(rawContent);
   }, [rawContent]);
 
+  // Give each writing its own tab title, and put the site title back when leaving.
+  useEffect(() => {
+    if (!writing) return;
+    const previous = document.title;
+    document.title = `${writing.title} | Nicholas Rebello`;
+    return () => { document.title = previous; };
+  }, [writing?.slug]);
+
   // Add IDs to headings after render
   useEffect(() => {
     const el = articleRef.current;
@@ -84,14 +92,16 @@ export function WritingPost({ slug, onBack }: WritingPostProps) {
     }
 
     const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js';
+    script.src = 'https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js';
+    script.integrity = 'sha384-R63zfMfSwJF4xCR11wXii+QUsbiBIdiDzDbtxia72oGWfkT7WHJfmD/I/eeHPJyT';
+    script.crossOrigin = 'anonymous';
     script.onload = renderDiagrams;
     document.head.appendChild(script);
   }, [htmlContent]);
 
   if (!writing || !rawContent) {
     return (
-      <main className="layout-root">
+      <main id="main" tabIndex={-1} className="layout-root">
         <div className="projects-collection-header">
           <button className="back-button" onClick={onBack} aria-label="Go back">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -106,7 +116,7 @@ export function WritingPost({ slug, onBack }: WritingPostProps) {
   }
 
   return (
-    <main className="layout-root">
+    <main id="main" tabIndex={-1} className="layout-root">
       <div className="writing-post-header">
         <button className="back-button" onClick={onBack} aria-label="Go back">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

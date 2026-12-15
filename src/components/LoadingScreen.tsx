@@ -19,8 +19,8 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
   const [hiding, setHiding] = useState(false);
 
   useEffect(() => {
-    const t1 = setTimeout(() => setHiding(true), 1700);
-    const t2 = setTimeout(() => onDone(), 2200);
+    const t1 = setTimeout(() => setHiding(true), 700);
+    const t2 = setTimeout(() => onDone(), 1000);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
 
@@ -36,7 +36,7 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
               l.thin ? 'loading-line--thin' : '',
               l.gold ? 'loading-line--gold' : '',
             ].filter(Boolean).join(' ')}
-            style={{ animationDelay: `${l.delay}s` }}
+            style={{ animationDelay: `${l.delay * 0.4}s` }}
           />
         ))}
       </div>

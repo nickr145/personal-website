@@ -14,7 +14,7 @@ export function Education() {
             <div className="education-courses-wrap">
               <span className="education-courses-label">Courses completed:</span>
               <div className="education-courses">
-                {entry.courses.map((c) => (
+                {[...new Set(entry.courses)].map((c) => (
                   <span key={c} className="skill-chip">{c}</span>
                 ))}
               </div>

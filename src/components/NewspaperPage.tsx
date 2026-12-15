@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState, useEffect } from 'preact/compat';
+import { useState, useEffect } from 'preact/compat';
+import { FrontPage } from './FrontPage';
 import { Projects } from './projects';
 import { Experiences } from './Experiences';
 import { Skills } from './Skills';
@@ -8,10 +9,6 @@ import { galleryImages } from '../data/gallery';
 import { sketchImages } from '../data/sketchbook';
 import GalleryModal from './GalleryModal';
 import { WritingsSection } from './WritingsSection';
-
-const FrontPage = lazy(() =>
-  import('./FrontPage').then(m => ({ default: m.FrontPage }))
-);
 
 const featuredPhotos = galleryImages.filter(img => img.rating === 5).slice(0, 5);
 
@@ -114,9 +111,7 @@ export function NewspaperPage({ onViewAllProjects, onViewAllPhotos, onViewAllSke
   return (
     <div className="newspaper-page">
       <section id="profile" className="np-section np-section--front">
-        <Suspense fallback={<div className="front-page-loading" />}>
-          <FrontPage />
-        </Suspense>
+        <FrontPage />
       </section>
 
       <section id="projects" className="np-section">

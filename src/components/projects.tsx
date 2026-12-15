@@ -1,3 +1,4 @@
+import { TagCloud } from "./TagCloud";
 import { projects, formatProjectDate } from '../data/projects';
 
 const GithubIcon = () => (
@@ -55,13 +56,14 @@ export function Projects() {
                     </a>
                   )}
                   {p.writingSlug && (
-                    <button
+                    <a
                       className="project-ext-link"
-                      onClick={() => spaNavigate(`/writings/${p.writingSlug}`)}
+                      href={`/writings/${p.writingSlug}`}
+                      onClick={(e) => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); spaNavigate(`/writings/${p.writingSlug}`); }}
                     >
                       <WritingIcon />
                       Writing
-                    </button>
+                    </a>
                   )}
                 </div>
               )}
@@ -70,20 +72,16 @@ export function Projects() {
             <div className="project-body-wrap">
               {p.image && (
                 <div className="project-photo">
-                  <img src={p.image} alt={p.title} className="project-photo-img" />
+                  <img src={p.image} alt={p.title} className="project-photo-img" loading="lazy" decoding="async" />
                 </div>
               )}
               <div className="project-text">
-                {paragraphs.map((para, i) => (
-                  <p key={i} className="project-description">{para.trim()}</p>
-                ))}
-                {p.tags.length > 0 && (
-                  <div className="project-tags">
-                    {p.tags.map((tag) => (
-                      <span key={tag} className="project-tag">{tag}</span>
-                    ))}
-                  </div>
-                )}
+                <div className="project-prose">
+                  {paragraphs.map((para, i) => (
+                    <p key={i} className="project-description">{para.trim()}</p>
+                  ))}
+                </div>
+                {p.tags.length > 0 && <TagCloud tags={p.tags} max={8} className="project-tags" />}
               </div>
             </div>
           </article>

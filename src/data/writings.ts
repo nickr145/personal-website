@@ -9,12 +9,15 @@ export interface Writing {
   title: string;
   date: string;
   summary: string;
+  tags: string[];
   featured?: boolean;
 }
 
-export const writings: Writing[] = [
+// Entries are listed oldest to newest below; the site shows newest first (same as Projects).
+const entries: Writing[] = [
   {
     slug: 'efficient-tokenizer',
+    tags: ["Tokenization", "Byte-Pair Encoding", "Information Theory", "NLP", "Transformers", "PyTorch", "Benchmarking"],
     title: 'Beyond Frequency: An Information-Theoretic Approach to Byte-Pair Encoding',
     date: 'May 2026',
     summary:
@@ -23,6 +26,7 @@ export const writings: Writing[] = [
   },
   {
     slug: 'bip-test',
+    tags: ["Property Testing", "Graph Algorithms", "Bipartiteness", "Semidefinite Programming", "Random Walks", "Sublinear Algorithms", "Python"],
     title: 'Testing Bipartiteness in Logarithmic Rounds: From Theory to Implementation',
     date: 'June 2026',
     summary:
@@ -31,6 +35,7 @@ export const writings: Writing[] = [
   },
   {
     slug: 'collatz-conjecture-computational-analysis',
+    tags: ["Collatz Conjecture", "Number Theory", "Computational Mathematics", "Python"],
     title: 'Computational Analysis of the Collatz Conjecture',
     date: 'July 2026',
     summary:
@@ -39,6 +44,7 @@ export const writings: Writing[] = [
   },
   {
     slug: 'nieuwland-numbers-polar-duality',
+    tags: ["Convex Geometry", "Polar Duality", "Nieuwland Numbers", "Polytopes", "Prince Rupert's Cube"],
     title: "Passing a Cube Through Itself: On Nieuwland Numbers and Polar Duality",
     date: 'August 2026',
     summary:
@@ -47,6 +53,7 @@ export const writings: Writing[] = [
   },
   {
     slug: 'async-multiplexed-grpc-proxy',
+    tags: ["gRPC", "Lock-Free Programming", "C++20", "HTTP/2", "Systems Programming", "Concurrency", "Latency"],
     title: 'Thousands of Requests, One Stream: Building a Lock-Free Multiplexed gRPC Proxy',
     date: 'September 2026',
     summary:
@@ -54,6 +61,8 @@ export const writings: Writing[] = [
     featured: true,
   },
 ];
+
+export const writings: Writing[] = [...entries].reverse();
 
 export const writingContent: Record<string, string> = {
   'efficient-tokenizer': efficientTokenizerContent,

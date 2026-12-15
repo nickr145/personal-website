@@ -1,3 +1,4 @@
+import { TagCloud } from './TagCloud';
 import { writings } from '../data/writings';
 
 interface WritingsSectionProps {
@@ -13,14 +14,16 @@ export function WritingsSection({ onOpenWriting }: WritingsSectionProps) {
         <div key={writing.slug} className="writing-row">
           <span className="writing-row-date">{writing.date}</span>
           <div className="writing-row-body">
-            <button
+            <a
               className="writing-row-title"
-              onClick={() => onOpenWriting(writing.slug)}
+              href={`/writings/${writing.slug}`}
+              onClick={(e) => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onOpenWriting(writing.slug); }}
             >
               {writing.title}
-            </button>
+            </a>
             <p className="writing-row-summary">{writing.summary}</p>
           </div>
+          <TagCloud tags={writing.tags} className="writing-tags" />
         </div>
       ))}
     </div>
