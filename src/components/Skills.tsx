@@ -2,17 +2,13 @@ import { skillCategories } from '../data/skills';
 
 export function Skills() {
   return (
-    <div className="skills-grid">
+    <dl className="skills">
       {skillCategories.map((cat) => (
-        <div key={cat.category} className="skills-row">
-          <span className="skills-category">{cat.category}</span>
-          <div className="skills-items">
-            {cat.items.map((item) => (
-              <span key={item} className="skill-chip">{item}</span>
-            ))}
-          </div>
+        <div key={cat.category}>
+          <dt>{cat.category}</dt>
+          <dd>{cat.items.join(', ')}</dd>
         </div>
       ))}
-    </div>
+    </dl>
   );
 }

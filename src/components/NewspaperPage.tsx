@@ -8,71 +8,75 @@ import { Footer } from './Footer';
 import { galleryImages } from '../data/gallery';
 import { sketchImages } from '../data/sketchbook';
 import GalleryModal from './GalleryModal';
+import { Book, chunk } from './Book';
+import { SectionHead } from './SectionHead';
 import { WritingsSection } from './WritingsSection';
 
-const featuredPhotos = galleryImages.filter(img => img.rating === 5).slice(0, 5);
+const allPhotos = [...galleryImages].sort((a, b) => b.rating - a.rating);
 
-function GallerySection() {
+type Photo = { id: string; src: string; alt: string; caption?: string };
+
+/** Every photo, turned a page at a time; the lightbox spans the whole set. */
+
+/**
+ * Every photo, turned a page at a time; the lightbox spans the whole set.
+ * Each row is justified: widths follow the images' own shapes so a row has one height and nothing is cropped.
+ */
+function PhotoBook({ images, perPage, noun }: { images: Photo[]; perPage: number; noun: string }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   return (
     <>
-      <p className="section-intro">
-        A selection of my favourite shots - landscapes, wildlife, and night skies captured mostly on trips across North America.
-        Click any photo to open it full-screen; hover to reveal the caption.
-      </p>
-      <div className="gallery-grid">
-        {featuredPhotos.map((img, i) => (
-          <button
-            key={img.id}
-            className="gallery-item"
-            onClick={() => setLightboxIndex(i)}
-            aria-label={`Open ${img.alt}`}
-          >
-            <img src={img.src} alt={img.alt} loading="lazy" />
-            {img.caption && <div className="gallery-caption">{img.caption}</div>}
-          </button>
+      <Book
+        noun={noun}
+        pages={chunk(images, perPage).map((group, pi) => (
+          <div className="photo-grid">
+            {chunk(group, perPage).map((row, ri) => (
+              <div key={ri} className="photo-row">
+                {row.map((img, i) => (
+                  <button
+                    key={img.id}
+                    className="ph"
+                    type="button"
+                    onClick={() => setLightboxIndex(pi * perPage + ri * perPage + i)}
+                    aria-label={`Open ${img.alt}`}
+                  >
+                    <span className="box">
+                      <img
+                        src={img.src}
+                        alt={img.alt}
+                        loading="lazy"
+                        onLoad={(e) => {
+                          const el = e.currentTarget;
+                          el.closest<HTMLElement>('.ph')?.style.setProperty('--ar', String(el.naturalWidth / el.naturalHeight));
+                        }}
+                      />
+                    </span>
+                    <span className="cap">{img.caption || img.alt}</span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
         ))}
-      </div>
+      />
       {lightboxIndex !== null && (
-        <GalleryModal
-          images={featuredPhotos}
-          startIndex={lightboxIndex}
-          onClose={() => setLightboxIndex(null)}
-        />
+        <GalleryModal images={images} startIndex={lightboxIndex} onClose={() => setLightboxIndex(null)} />
       )}
     </>
   );
 }
 
+function GallerySection() {
+  return <PhotoBook images={allPhotos} perPage={4} noun="Gallery" />;
+}
+
 function SketchbookSection() {
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   return (
-    <>
-      <p className="section-intro">
-        Pencil and ink sketches from my spare time - portraits, studies, and whatever else I felt like drawing.
-        Click any sketch to open it full-screen.
-      </p>
-      <div className="gallery-grid">
-        {sketchImages.map((img, i) => (
-          <button
-            key={img.id}
-            className="gallery-item"
-            onClick={() => setLightboxIndex(i)}
-            aria-label={`Open ${img.alt}`}
-          >
-            <img src={img.src} alt={img.alt} loading="lazy" />
-            {img.caption && <div className="gallery-caption">{img.caption}</div>}
-          </button>
-        ))}
-      </div>
-      {lightboxIndex !== null && (
-        <GalleryModal
-          images={sketchImages}
-          startIndex={lightboxIndex}
-          onClose={() => setLightboxIndex(null)}
-        />
-      )}
-    </>
+    <PhotoBook
+      images={sketchImages.map((img, i) => ({ ...img, alt: `Sketch ${i + 1}`, caption: img.caption || `Sketch ${i + 1}` }))}
+      perPage={3}
+      noun="Sketchbook"
+    />
   );
 }
 
@@ -108,91 +112,48 @@ export function NewspaperPage({ onViewAllProjects, onViewAllPhotos, onViewAllSke
     return () => obs.disconnect();
   }, []);
 
+  const viewAll = (label: string, onClick: () => void) => (
+    <button className="view-all-btn" onClick={onClick}>{label} ↗</button>
+  );
+
   return (
     <div className="newspaper-page">
       <section id="profile" className="np-section np-section--front">
         <FrontPage />
       </section>
 
-      <section id="projects" className="np-section">
-        <div className="np-section-header">
-          <div>
-            <span className="section-eyebrow">Latest Work</span>
-            <h2 className="section-headline">Projects</h2>
-          </div>
-          <button className="view-all-btn" onClick={onViewAllProjects}>
-            View All Projects ↗
-          </button>
-        </div>
+      <section id="projects" className="np-section" aria-label="Projects">
+        <SectionHead title="Projects" tagline="Latest work, a page at a time" action={viewAll('Filter by tag', onViewAllProjects)} />
         <Projects />
       </section>
 
-      <section id="writings" className="np-section">
-        <div className="np-section-header">
-          <div>
-            <span className="section-eyebrow">Research &amp; Ideas</span>
-            <h2 className="section-headline">Writings</h2>
-          </div>
-          <button className="view-all-btn" onClick={onViewAllWritings}>
-            All Writings ↗
-          </button>
-        </div>
+      <section id="writings" className="np-section" aria-label="Writings">
+        <SectionHead title="Writings" tagline="Research &amp; ideas" action={viewAll('All writings', onViewAllWritings)} />
         <WritingsSection onOpenWriting={onOpenWriting} />
       </section>
 
-      <section id="experiences" className="np-section">
-        <div className="np-section-header">
-          <div>
-            <span className="section-eyebrow">Career</span>
-            <h2 className="section-headline">Experience</h2>
-          </div>
-        </div>
+      <section id="experiences" className="np-section" aria-label="Experience">
+        <SectionHead title="Experience" tagline="Career, in brief" />
         <Experiences />
       </section>
 
-      <section id="skills" className="np-section">
-        <div className="np-section-header">
-          <div>
-            <span className="section-eyebrow">Expertise</span>
-            <h2 className="section-headline">Technical Skills &amp; Tools</h2>
-          </div>
-        </div>
+      <section id="skills" className="np-section" aria-label="Skills">
+        <SectionHead title="Skills" tagline="Technical skills &amp; tools" />
         <Skills />
       </section>
 
-      <section id="education" className="np-section">
-        <div className="np-section-header">
-          <div>
-            <span className="section-eyebrow">Academic Background</span>
-            <h2 className="section-headline">Education</h2>
-          </div>
-        </div>
+      <section id="education" className="np-section" aria-label="Education">
+        <SectionHead title="Education" tagline="Academic background" />
         <Education />
       </section>
 
-      <section id="gallery" className="np-section">
-        <div className="np-section-header">
-          <div>
-            <span className="section-eyebrow">Arts &amp; Leisure</span>
-            <h2 className="section-headline">Gallery</h2>
-          </div>
-          <button className="view-all-btn" onClick={onViewAllPhotos}>
-            View All Photos ↗
-          </button>
-        </div>
+      <section id="gallery" className="np-section" aria-label="Gallery">
+        <SectionHead title="Gallery" tagline="Photographs. Select one to enlarge." action={viewAll('Archive', onViewAllPhotos)} />
         <GallerySection />
       </section>
 
-      <section id="sketchbook" className="np-section">
-        <div className="np-section-header">
-          <div>
-            <span className="section-eyebrow">Arts &amp; Leisure</span>
-            <h2 className="section-headline">Sketchbook</h2>
-          </div>
-          <button className="view-all-btn" onClick={onViewAllSketches}>
-            View All Sketches ↗
-          </button>
-        </div>
+      <section id="sketchbook" className="np-section" aria-label="Sketchbook">
+        <SectionHead title="Sketchbook" tagline="Pencil and paper, away from the screen" action={viewAll('Archive', onViewAllSketches)} />
         <SketchbookSection />
       </section>
 

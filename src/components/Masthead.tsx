@@ -17,6 +17,7 @@ const NAV_SECTIONS = [
   { id: 'education',   label: 'Education'  },
   { id: 'gallery',     label: 'Gallery'    },
   { id: 'sketchbook',  label: 'Sketchbook' },
+  { id: 'contact',     label: 'Contact'    },
 ];
 
 /** Plain left-clicks navigate in-app; modified clicks (new tab, copy link) use the real href. */

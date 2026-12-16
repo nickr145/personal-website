@@ -2,7 +2,7 @@ import { experiences } from '../data/experiences';
 
 export function Experiences() {
   return (
-    <div className="timeline">
+    <div className="briefs">
       {experiences.map((exp, i) => {
         const bullets = exp.description
           .split('\n')
@@ -10,32 +10,19 @@ export function Experiences() {
           .filter(Boolean);
 
         return (
-          <div key={i} className="timeline-item">
-            <div className="timeline-date">
-              {exp.startDate}
-              <br />– {exp.endDate}
-            </div>
-
-            <div className="timeline-connector">
-              <div className="timeline-dot" />
-              <div className="timeline-line" />
-            </div>
-
-            <div className="timeline-content">
-              <div className="timeline-company">{exp.company}</div>
-              <h3 className="timeline-role">{exp.role}</h3>
-              <ul className="timeline-bullets">
+          <article key={i} className="brief">
+            <span className="kicker">{exp.startDate} to {exp.endDate}</span>
+            <h3>{exp.role}</h3>
+            <p className="where">{exp.company}</p>
+            <p className="j">{exp.summary}</p>
+            <details className="more">
+              <summary>Full details<span className="sr-only"> for {exp.role} at {exp.company}</span></summary>
+              <ul>
                 {bullets.map((b, j) => <li key={j}>{b}</li>)}
               </ul>
-              {exp.skills.length > 0 && (
-                <div className="timeline-tags">
-                  {exp.skills.slice(0, 6).map(s => (
-                    <span key={s} className="timeline-tag">{s}</span>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
+              {exp.skills.length > 0 && <p className="tagline">{exp.skills.slice(0, 6).join(', ')}</p>}
+            </details>
+          </article>
         );
       })}
     </div>
