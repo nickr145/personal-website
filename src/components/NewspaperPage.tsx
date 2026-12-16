@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'preact/compat';
+import { useState, useEffect, useRef } from 'preact/compat';
 import { FrontPage } from './FrontPage';
 import { Projects } from './projects';
 import { Experiences } from './Experiences';
@@ -80,6 +80,18 @@ function SketchbookSection() {
   );
 }
 
+const SECTIONS = [
+  { id: 'profile', label: 'Front page' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'writings', label: 'Writings' },
+  { id: 'experiences', label: 'Experience' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'education', label: 'Education' },
+  { id: 'gallery', label: 'Gallery' },
+  { id: 'sketchbook', label: 'Sketchbook' },
+];
+const sectionFromHash = () => SECTIONS.findIndex(x => x.id === window.location.hash.slice(1));
+
 interface NewspaperPageProps {
   onViewAllProjects: () => void;
   onViewAllPhotos: () => void;
@@ -90,73 +102,73 @@ interface NewspaperPageProps {
 }
 
 export function NewspaperPage({ onViewAllProjects, onViewAllPhotos, onViewAllSketches, onViewAllWritings, onOpenWriting, onInkTrigger }: NewspaperPageProps) {
-  // Scroll-triggered fade-in for all content sections
+  // Each section is a leaf of one big book; the URL hash says which leaf is showing.
+  const [section, setSection] = useState(() => Math.max(0, sectionFromHash()));
   useEffect(() => {
-    const sections = Array.from(
-      document.querySelectorAll<HTMLElement>('.np-section:not(.np-section--front)')
-    );
-    sections.forEach(s => s.classList.add('js-fade'));
-
-    const obs = new IntersectionObserver(
-      entries => entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.remove('js-fade');
-          e.target.classList.add('section-visible');
-          obs.unobserve(e.target);
-        }
-      }),
-      { threshold: 0.06 }
-    );
-
-    sections.forEach(s => obs.observe(s));
-    return () => obs.disconnect();
+    const sync = () => { const i = sectionFromHash(); if (i >= 0) setSection(i); }; // #contact leaves the page alone
+    window.addEventListener('sectionchange', sync);
+    return () => window.removeEventListener('sectionchange', sync);
   }, []);
+  const turnTo = (n: number) => {
+    if (n === section) return;
+    setSection(n);
+    window.history.pushState({}, '', `/#${SECTIONS[n].id}`);
+  };
+  // A new page starts at its top, just under the masthead (not on first load, which may target Contact).
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    window.scrollTo({ top: section === 0 ? 0 : (document.getElementById('sections')?.offsetTop ?? 0) - 56 });
+  }, [section]);
 
   const viewAll = (label: string, onClick: () => void) => (
     <button className="view-all-btn" onClick={onClick}>{label} ↗</button>
   );
 
+  const pages = [
+    <section id="profile" className="np-section np-section--front"><FrontPage /></section>,
+    <section id="projects" className="np-section" aria-label="Projects">
+      <SectionHead title="Projects" tagline="Latest work, a page at a time" action={viewAll('Filter by tag', onViewAllProjects)} />
+      <Projects />
+    </section>,
+    <section id="writings" className="np-section" aria-label="Writings">
+      <SectionHead title="Writings" tagline="Research &amp; ideas" action={viewAll('All writings', onViewAllWritings)} />
+      <WritingsSection onOpenWriting={onOpenWriting} />
+    </section>,
+    <section id="experiences" className="np-section" aria-label="Experience">
+      <SectionHead title="Experience" tagline="Career, in brief" />
+      <Experiences />
+    </section>,
+    <section id="skills" className="np-section" aria-label="Skills">
+      <SectionHead title="Skills" tagline="Technical skills &amp; tools" />
+      <Skills />
+    </section>,
+    <section id="education" className="np-section" aria-label="Education">
+      <SectionHead title="Education" tagline="Academic background" />
+      <Education />
+    </section>,
+    <section id="gallery" className="np-section" aria-label="Gallery">
+      <SectionHead title="Gallery" tagline="Photographs. Select one to enlarge." action={viewAll('Archive', onViewAllPhotos)} />
+      <GallerySection />
+    </section>,
+    <section id="sketchbook" className="np-section" aria-label="Sketchbook">
+      <SectionHead title="Sketchbook" tagline="Pencil and paper, away from the screen" action={viewAll('Archive', onViewAllSketches)} />
+      <SketchbookSection />
+    </section>,
+  ];
+
   return (
     <div className="newspaper-page">
-      <section id="profile" className="np-section np-section--front">
-        <FrontPage />
-      </section>
-
-      <section id="projects" className="np-section" aria-label="Projects">
-        <SectionHead title="Projects" tagline="Latest work, a page at a time" action={viewAll('Filter by tag', onViewAllProjects)} />
-        <Projects />
-      </section>
-
-      <section id="writings" className="np-section" aria-label="Writings">
-        <SectionHead title="Writings" tagline="Research &amp; ideas" action={viewAll('All writings', onViewAllWritings)} />
-        <WritingsSection onOpenWriting={onOpenWriting} />
-      </section>
-
-      <section id="experiences" className="np-section" aria-label="Experience">
-        <SectionHead title="Experience" tagline="Career, in brief" />
-        <Experiences />
-      </section>
-
-      <section id="skills" className="np-section" aria-label="Skills">
-        <SectionHead title="Skills" tagline="Technical skills &amp; tools" />
-        <Skills />
-      </section>
-
-      <section id="education" className="np-section" aria-label="Education">
-        <SectionHead title="Education" tagline="Academic background" />
-        <Education />
-      </section>
-
-      <section id="gallery" className="np-section" aria-label="Gallery">
-        <SectionHead title="Gallery" tagline="Photographs. Select one to enlarge." action={viewAll('Archive', onViewAllPhotos)} />
-        <GallerySection />
-      </section>
-
-      <section id="sketchbook" className="np-section" aria-label="Sketchbook">
-        <SectionHead title="Sketchbook" tagline="Pencil and paper, away from the screen" action={viewAll('Archive', onViewAllSketches)} />
-        <SketchbookSection />
-      </section>
-
+      <div id="sections">
+        <Book
+          className="book--sections"
+          noun="Section"
+          pages={pages}
+          labels={SECTIONS.map(x => x.label)}
+          current={section}
+          onTurn={turnTo}
+        />
+      </div>
       <Footer onInkTrigger={onInkTrigger} />
     </div>
   );

@@ -88,11 +88,15 @@ export function App() {
     if (loading) return;
     const section = window.location.hash.slice(1);
     if (section) {
-      setTimeout(() => {
-        document.getElementById(section)?.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
-      }, 100);
+      setTimeout(() => showSection(section), 100);
     }
   }, [loading]);
+
+  // Sections are pages of one book: tell it which to show. Only Contact (the footer) is a scroll target.
+  const showSection = (id: string) => {
+    window.dispatchEvent(new Event('sectionchange'));
+    if (id === 'contact') document.getElementById('contact')?.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
+  };
 
   const navigate = (page: Page, slug?: string) => {
     document.documentElement.style.scrollBehavior = 'auto';
@@ -111,9 +115,7 @@ export function App() {
 
   const scrollToSection = (sectionId: string) => {
     window.history.pushState({}, '', `/#${sectionId}`);
-    setTimeout(() => {
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
-    }, 50);
+    setTimeout(() => showSection(sectionId), 50);
   };
 
   useEffect(() => {
@@ -123,9 +125,7 @@ export function App() {
       setCurrentSlug(pathToSlug(path));
       const section = window.location.hash.slice(1);
       if (section) {
-        setTimeout(() => {
-          document.getElementById(section)?.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
-        }, 100);
+        setTimeout(() => showSection(section), 100);
       }
     };
     window.addEventListener('popstate', onPopState);

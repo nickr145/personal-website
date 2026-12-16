@@ -7,6 +7,12 @@ interface BookProps {
   pages: ComponentChildren[];
   /** Used in the "Projects page 2 of 4" label. */
   noun: string;
+  /** Optional per-page names for the page label, e.g. "Projects, page 2 of 8". */
+  labels?: string[];
+  /** Controlled mode: the parent owns which leaf is showing and hears about turns. */
+  current?: number;
+  onTurn?: (n: number) => void;
+  className?: string;
 }
 
 const LIFT: Keyframe[] = [
@@ -21,9 +27,9 @@ const LAY: Keyframe[] = [...LIFT].reverse().map((f, i) => ({ ...f, offset: [0, 0
  * Pages that turn. Going forward lifts the current leaf off its left edge; going back lays the
  * earlier leaf down on top. Non-current leaves are inert and hidden from assistive tech.
  */
-export function Book({ pages, noun }: BookProps) {
+export function Book({ pages, noun, labels, current, onTurn, className = '' }: BookProps) {
   const { reduceMotion } = useMotion();
-  const [cur, setCur] = useState(0);
+  const [cur, setCur] = useState(current ?? 0);
   const busy = useRef(false);
   const leaves = useRef<(HTMLDivElement | null)[]>([]);
   const stage = useRef<HTMLDivElement>(null);
@@ -32,7 +38,7 @@ export function Book({ pages, noun }: BookProps) {
 
   // The stage is as tall as the visible leaf (or the taller of the two mid-turn), not the tallest leaf.
   const fit = (...ns: number[]) => {
-    const h = Math.max(...ns.map(k => leaves.current[k]?.offsetHeight ?? 0));
+    const h = Math.max(...ns.map(k => leaves.current[k]?.scrollHeight ?? 0));
     if (stage.current && h) stage.current.style.height = `${h}px`;
   };
 
@@ -49,6 +55,9 @@ export function Book({ pages, noun }: BookProps) {
   };
   useEffect(() => { show(cur); fit(cur); }, [cur, pages.length]);
 
+  // Controlled mode: follow the parent, one turn at a time (after a turn ends, `cur` changes and this runs again).
+  useEffect(() => { if (current !== undefined && current !== cur) go(current); }, [current, cur]);
+
   // Photos report their shape after loading, which changes the leaf's height.
   useEffect(() => {
     if (!window.ResizeObserver) return;
@@ -62,9 +71,10 @@ export function Book({ pages, noun }: BookProps) {
     const from = leaves.current[cur];
     const to = leaves.current[n];
     if (!from || !to) return;
-    if (reduceMotion || !from.animate) { setCur(n); return; }
+    if (reduceMotion || !from.animate) { setCur(n); onTurn?.(n); return; }
 
     busy.current = true;
+    onTurn?.(n);
     fit(cur, n);
     const fwd = n > cur;
     const moving = fwd ? from : to;
@@ -76,12 +86,14 @@ export function Book({ pages, noun }: BookProps) {
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('.book') !== e.currentTarget || t.closest('input,textarea,select')) return; // belongs to a nested book
     if (e.key === 'ArrowRight') go(cur + 1);
     else if (e.key === 'ArrowLeft') go(cur - 1);
   };
 
   return (
-    <div className="book" onKeyDown={onKeyDown}>
+    <div className={`book ${className}`} onKeyDown={onKeyDown}>
       <div className="book-stage" ref={stage}>
         {pages.map((page, i) => (
           <div key={i} className="spread" ref={el => { leaves.current[i] = el; }}>
@@ -93,7 +105,7 @@ export function Book({ pages, noun }: BookProps) {
         <button type="button" className="turn" disabled={cur === 0} onClick={() => go(cur - 1)}>
           &larr; Previous page
         </button>
-        <span className="pageno" aria-live="polite">{noun} page {cur + 1} of {pages.length}</span>
+        <span className="pageno" aria-live="polite">{labels ? `Page ${cur + 1} of ${pages.length}: ${labels[cur]}` : `${noun} page ${cur + 1} of ${pages.length}`}</span>
         <button type="button" className="turn" disabled={cur === pages.length - 1} onClick={() => go(cur + 1)}>
           Turn the page &rarr;
         </button>

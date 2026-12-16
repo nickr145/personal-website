@@ -3291,6 +3291,8 @@ h1.nameplate {
   padding: 0 0 0.25rem;
 }
 .spread.on { visibility: visible; }
+/* Leaves that are not showing take no room, so a tall hidden leaf cannot add scroll length */
+.spread:not(.on) { height: 0; overflow: hidden; }
 .book-nav {
   display: flex;
   align-items: center;
@@ -3424,3 +3426,6 @@ details.more ul { padding-left: 1.2rem; margin: 0.25rem 0 0.6rem; }
 @media (max-width: 700px) {
   .photo-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 }
+
+/* Top-level book: each section is a page; its turn controls line up with the page gutters */
+.book--sections > .book-nav { margin: 1.5rem var(--gutter) 0; }
