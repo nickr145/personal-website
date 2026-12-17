@@ -3283,6 +3283,7 @@ h1.nameplate {
 @media (prefers-reduced-motion: reduce) { .book-stage { transition: none; } }
 .spread {
   grid-area: 1 / 1;
+  position: relative; /* contains absolutely positioned .sr-only text, so the leaf's clipping hides it too */
   align-self: start;
   background: var(--paper);
   transform-origin: left center;
@@ -3429,3 +3430,5 @@ details.more ul { padding-left: 1.2rem; margin: 0.25rem 0 0.6rem; }
 
 /* Top-level book: each section is a page; its turn controls line up with the page gutters */
 .book--sections > .book-nav { margin: 1.5rem var(--gutter) 0; }
+/* Experience, Skills and Education share one page: give the later headings room */
+.np-section > * ~ .section-head { margin-top: 3.5rem; }

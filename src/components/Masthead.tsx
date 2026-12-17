@@ -11,10 +11,8 @@ interface MastheadProps {
 
 const NAV_SECTIONS = [
   { id: 'projects',    label: 'Projects'   },
-  { id: 'writings',    label: 'Writings'   },
   { id: 'experiences', label: 'Experience' },
-  { id: 'skills',      label: 'Skills'     },
-  { id: 'education',   label: 'Education'  },
+  { id: 'writings',    label: 'Writings'   },
   { id: 'gallery',     label: 'Gallery'    },
   { id: 'sketchbook',  label: 'Sketchbook' },
   { id: 'contact',     label: 'Contact'    },

@@ -1,4 +1,3 @@
-import { Book, chunk } from "./Book";
 import { projects, formatProjectDate } from '../data/projects';
 import { splitTitle, summaryFor } from '../data/projectSummaries';
 
@@ -7,15 +6,10 @@ function spaNavigate(path: string) {
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
-const PER_PAGE = 4;
-
 export function Projects() {
   return (
-    <Book
-      noun="Projects"
-      pages={chunk(projects, PER_PAGE).map(group => (
-        <div className="projects-grid">
-          {group.map((p) => {
+    <div className="projects-grid">
+          {projects.map((p) => {
             const { name, subtitle } = splitTitle(p.title);
             const paragraphs = p.description?.trim().split(/\n{2,}/) ?? [];
             return (
@@ -62,8 +56,6 @@ export function Projects() {
               </article>
             );
           })}
-        </div>
-      ))}
-    />
+    </div>
   );
 }

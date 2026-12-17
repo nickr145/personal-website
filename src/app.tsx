@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'preact/hooks';
-import { useMotion } from './contexts/MotionContext';
 import { Masthead } from './components/Masthead';
 import { NewspaperPage } from './components/NewspaperPage';
 import { ProjectsCollection } from './components/ProjectsCollection';
@@ -55,8 +54,6 @@ function ReadingProgress() {
 }
 
 export function App() {
-  const { reduceMotion } = useMotion();
-  const scrollBehavior: ScrollBehavior = reduceMotion ? 'auto' : 'smooth';
   const [currentPage, setCurrentPage] = useState<Page>(
     () => pathToPage(window.location.pathname)
   );
@@ -92,11 +89,8 @@ export function App() {
     }
   }, [loading]);
 
-  // Sections are pages of one book: tell it which to show. Only Contact (the footer) is a scroll target.
-  const showSection = (id: string) => {
-    window.dispatchEvent(new Event('sectionchange'));
-    if (id === 'contact') document.getElementById('contact')?.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
-  };
+  // Sections are pages of one book: tell it which to show.
+  const showSection = (_id: string) => { window.dispatchEvent(new Event('sectionchange')); };
 
   const navigate = (page: Page, slug?: string) => {
     document.documentElement.style.scrollBehavior = 'auto';

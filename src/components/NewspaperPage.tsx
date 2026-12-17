@@ -16,49 +16,42 @@ const allPhotos = [...galleryImages].sort((a, b) => b.rating - a.rating);
 
 type Photo = { id: string; src: string; alt: string; caption?: string };
 
-/** Every photo, turned a page at a time; the lightbox spans the whole set. */
-
 /**
- * Every photo, turned a page at a time; the lightbox spans the whole set.
- * Each row is justified: widths follow the images' own shapes so a row has one height and nothing is cropped.
+ * Every photo in justified rows: widths follow the images' own shapes so a row has one height and nothing is
+ * cropped. The lightbox spans the whole set.
  */
-function PhotoBook({ images, perPage, noun }: { images: Photo[]; perPage: number; noun: string }) {
+function PhotoGrid({ images, perRow }: { images: Photo[]; perRow: number }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   return (
     <>
-      <Book
-        noun={noun}
-        pages={chunk(images, perPage).map((group, pi) => (
-          <div className="photo-grid">
-            {chunk(group, perPage).map((row, ri) => (
-              <div key={ri} className="photo-row">
-                {row.map((img, i) => (
-                  <button
-                    key={img.id}
-                    className="ph"
-                    type="button"
-                    onClick={() => setLightboxIndex(pi * perPage + ri * perPage + i)}
-                    aria-label={`Open ${img.alt}`}
-                  >
-                    <span className="box">
-                      <img
-                        src={img.src}
-                        alt={img.alt}
-                        loading="lazy"
-                        onLoad={(e) => {
-                          const el = e.currentTarget;
-                          el.closest<HTMLElement>('.ph')?.style.setProperty('--ar', String(el.naturalWidth / el.naturalHeight));
-                        }}
-                      />
-                    </span>
-                    <span className="cap">{img.caption || img.alt}</span>
-                  </button>
-                ))}
-              </div>
+      <div className="photo-grid">
+        {chunk(images, perRow).map((row, ri) => (
+          <div key={ri} className="photo-row">
+            {row.map((img, i) => (
+              <button
+                key={img.id}
+                className="ph"
+                type="button"
+                onClick={() => setLightboxIndex(ri * perRow + i)}
+                aria-label={`Open ${img.alt}`}
+              >
+                <span className="box">
+                  <img
+                    src={img.src}
+                    alt={img.alt}
+                    loading="lazy"
+                    onLoad={(e) => {
+                      const el = e.currentTarget;
+                      el.closest<HTMLElement>('.ph')?.style.setProperty('--ar', String(el.naturalWidth / el.naturalHeight));
+                    }}
+                  />
+                </span>
+                <span className="cap">{img.caption || img.alt}</span>
+              </button>
             ))}
           </div>
         ))}
-      />
+      </div>
       {lightboxIndex !== null && (
         <GalleryModal images={images} startIndex={lightboxIndex} onClose={() => setLightboxIndex(null)} />
       )}
@@ -67,15 +60,14 @@ function PhotoBook({ images, perPage, noun }: { images: Photo[]; perPage: number
 }
 
 function GallerySection() {
-  return <PhotoBook images={allPhotos} perPage={4} noun="Gallery" />;
+  return <PhotoGrid images={allPhotos} perRow={4} />;
 }
 
 function SketchbookSection() {
   return (
-    <PhotoBook
+    <PhotoGrid
       images={sketchImages.map((img, i) => ({ ...img, alt: `Sketch ${i + 1}`, caption: img.caption || `Sketch ${i + 1}` }))}
-      perPage={3}
-      noun="Sketchbook"
+      perRow={3}
     />
   );
 }
@@ -83,12 +75,11 @@ function SketchbookSection() {
 const SECTIONS = [
   { id: 'profile', label: 'Front page' },
   { id: 'projects', label: 'Projects' },
-  { id: 'writings', label: 'Writings' },
   { id: 'experiences', label: 'Experience' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'education', label: 'Education' },
+  { id: 'writings', label: 'Writings' },
   { id: 'gallery', label: 'Gallery' },
   { id: 'sketchbook', label: 'Sketchbook' },
+  { id: 'contact', label: 'Contact' },
 ];
 const sectionFromHash = () => SECTIONS.findIndex(x => x.id === window.location.hash.slice(1));
 
@@ -105,7 +96,7 @@ export function NewspaperPage({ onViewAllProjects, onViewAllPhotos, onViewAllSke
   // Each section is a leaf of one big book; the URL hash says which leaf is showing.
   const [section, setSection] = useState(() => Math.max(0, sectionFromHash()));
   useEffect(() => {
-    const sync = () => { const i = sectionFromHash(); if (i >= 0) setSection(i); }; // #contact leaves the page alone
+    const sync = () => { const i = sectionFromHash(); if (i >= 0) setSection(i); }; 
     window.addEventListener('sectionchange', sync);
     return () => window.removeEventListener('sectionchange', sync);
   }, []);
@@ -128,24 +119,20 @@ export function NewspaperPage({ onViewAllProjects, onViewAllPhotos, onViewAllSke
   const pages = [
     <section id="profile" className="np-section np-section--front"><FrontPage /></section>,
     <section id="projects" className="np-section" aria-label="Projects">
-      <SectionHead title="Projects" tagline="Latest work, a page at a time" action={viewAll('Filter by tag', onViewAllProjects)} />
+      <SectionHead title="Projects" tagline="Latest work" action={viewAll('Filter by tag', onViewAllProjects)} />
       <Projects />
+    </section>,
+    <section id="experiences" className="np-section" aria-label="Experience">
+      <SectionHead title="Experience" tagline="Career, skills and schooling" />
+      <Experiences />
+      <SectionHead title="Skills" tagline="Technical skills &amp; tools" />
+      <Skills />
+      <SectionHead title="Education" tagline="Academic background" />
+      <Education />
     </section>,
     <section id="writings" className="np-section" aria-label="Writings">
       <SectionHead title="Writings" tagline="Research &amp; ideas" action={viewAll('All writings', onViewAllWritings)} />
       <WritingsSection onOpenWriting={onOpenWriting} />
-    </section>,
-    <section id="experiences" className="np-section" aria-label="Experience">
-      <SectionHead title="Experience" tagline="Career, in brief" />
-      <Experiences />
-    </section>,
-    <section id="skills" className="np-section" aria-label="Skills">
-      <SectionHead title="Skills" tagline="Technical skills &amp; tools" />
-      <Skills />
-    </section>,
-    <section id="education" className="np-section" aria-label="Education">
-      <SectionHead title="Education" tagline="Academic background" />
-      <Education />
     </section>,
     <section id="gallery" className="np-section" aria-label="Gallery">
       <SectionHead title="Gallery" tagline="Photographs. Select one to enlarge." action={viewAll('Archive', onViewAllPhotos)} />
@@ -155,6 +142,7 @@ export function NewspaperPage({ onViewAllProjects, onViewAllPhotos, onViewAllSke
       <SectionHead title="Sketchbook" tagline="Pencil and paper, away from the screen" action={viewAll('Archive', onViewAllSketches)} />
       <SketchbookSection />
     </section>,
+    <Footer onInkTrigger={onInkTrigger} />,
   ];
 
   return (
@@ -169,7 +157,6 @@ export function NewspaperPage({ onViewAllProjects, onViewAllPhotos, onViewAllSke
           onTurn={turnTo}
         />
       </div>
-      <Footer onInkTrigger={onInkTrigger} />
     </div>
   );
 }
