@@ -66,19 +66,21 @@ export function App() {
   );
   const [inkActive, setInkActive] = useState(false);
 
-  // Konami code → ink splatter easter egg
+  // Konami code → ink splatter easter egg. Works on every page; the clue lives on the Contact page.
+  // Capture phase, and mid-sequence keys are swallowed so the book's arrow-key page turning cannot fire on ← →.
   useEffect(() => {
     let idx = 0;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === KONAMI[idx]) {
         idx++;
         if (idx === KONAMI.length) { setInkActive(true); idx = 0; }
+        else if (idx > 1) e.stopPropagation();
       } else {
         idx = e.key === KONAMI[0] ? 1 : 0;
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, []);
 
   useEffect(() => {
@@ -104,6 +106,7 @@ export function App() {
     window.history.pushState({}, '', url);
     setCurrentPage(page);
     setCurrentSlug(slug ?? null);
+    if (page === 'home') window.dispatchEvent(new Event('sectionchange')); // NJR: turn back to the front page
     requestAnimationFrame(() => { document.documentElement.style.scrollBehavior = ''; });
   };
 
@@ -117,10 +120,7 @@ export function App() {
       const path = window.location.pathname;
       setCurrentPage(pathToPage(path));
       setCurrentSlug(pathToSlug(path));
-      const section = window.location.hash.slice(1);
-      if (section) {
-        setTimeout(() => showSection(section), 100);
-      }
+      setTimeout(() => showSection(window.location.hash.slice(1)), 100);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);

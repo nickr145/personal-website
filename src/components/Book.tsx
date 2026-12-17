@@ -13,26 +13,84 @@ interface BookProps {
   current?: number;
   onTurn?: (n: number) => void;
   className?: string;
+  /** Called just before a turn starts, e.g. to scroll back to the top of the page. */
+  onBeforeTurn?: (n: number) => void;
 }
 
-const LIFT: Keyframe[] = [
-  { transform: 'rotateY(0deg)', opacity: 1, boxShadow: '0 0 0 rgba(0,0,0,0)', offset: 0 },
-  { transform: 'rotateY(-60deg)', opacity: 1, boxShadow: '-30px 0 60px rgba(0,0,0,.35)', offset: 0.55 },
-  { transform: 'rotateY(-95deg)', opacity: 0, boxShadow: '-10px 0 30px rgba(0,0,0,.2)', offset: 1 },
-];
-// Laying a page back down is the same motion reversed, with the midpoint moved to keep the easing feel.
-const LAY: Keyframe[] = [...LIFT].reverse().map((f, i) => ({ ...f, offset: [0, 0.45, 1][i] }));
+const STRIPS = 14;        // the sheet is cut into strips that bend against each other
+const LEAD = 0.22;        // the free edge starts this much of the turn before the spine end
+const DURATION = 1500;
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const rnd = () => Math.random() * 2 - 1;
+
+const el = (cls: string, ...kids: HTMLElement[]) => {
+  const d = document.createElement('div');
+  d.className = cls;
+  d.append(...kids);
+  return d;
+};
+const shade = () => { const i = document.createElement('i'); i.className = 'shade'; return i; };
 
 /**
- * Pages that turn. Going forward lifts the current leaf off its left edge; going back lays the
- * earlier leaf down on top. Non-current leaves are inert and hidden from assistive tech.
+ * A page that bends like paper. A copy of the page is cut into strips; each strip hangs off the previous one, and the
+ * free edge starts turning first, so the sheet peels off the screen with a curve and shows blank paper on its back.
+ * `update(t)` draws the turn at t = 0 (flat, on top) to 1 (gone over the spine).
  */
-export function Book({ pages, noun, labels, current, onTurn, className = '' }: BookProps) {
+function makeSheet(src: HTMLElement, W: number, H: number, originY: number, tilt: number) {
+  const wrap = el('sheet');
+  wrap.setAttribute('aria-hidden', 'true');
+  wrap.style.cssText = `width:${W}px;height:${H}px;perspective-origin:50% ${originY}px`;
+  const cast = el('sheet-cast');
+  wrap.append(cast);
+  const w = W / STRIPS;
+  const hinges: HTMLElement[] = [];
+  let parent: HTMLElement = wrap;
+  for (let i = 0; i < STRIPS; i++) {
+    const copy = src.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll(':scope > i').forEach(e => e.remove());
+    copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    ['id', 'inert', 'aria-hidden'].forEach(a => copy.removeAttribute(a));
+    copy.className = 'spread on sheet-page';
+    copy.style.cssText = `left:${-i * w}px;width:${W}px`;
+    const hinge = el('hinge', el('face front', copy, shade()), el('face back', shade()));
+    hinge.style.cssText = `width:${w}px;height:${H}px;left:${i ? w : 0}px`;
+    parent.append(hinge);
+    parent = hinge;
+    hinges.push(hinge);
+  }
+  const update = (t: number) => {
+    let prev = 0, x = 0, maxX = 0, lift = 0;
+    for (let i = 0; i < STRIPS; i++) {
+      const p = clamp01((t - (LEAD * (STRIPS - 1 - i)) / (STRIPS - 1)) / (1 - LEAD));
+      const a = -180 * p * p * (3 - 2 * p);
+      const rad = (a * Math.PI) / 180;
+      const roll = i === 0 ? `rotateZ(${(tilt * Math.sin(Math.PI * t)).toFixed(2)}deg) ` : '';
+      hinges[i].style.transform = `${roll}rotateY(${(a - prev).toFixed(2)}deg)`;
+      // Matte shading: strips facing away from the light darken, and so does a sharper bend.
+      hinges[i].style.setProperty('--s', Math.min(0.4, 0.22 * (1 - Math.abs(Math.cos(rad))) + 0.012 * Math.abs(a - prev)).toFixed(3));
+      x += w * Math.cos(rad);
+      maxX = Math.max(maxX, x);
+      lift += Math.abs(Math.sin(rad));
+      prev = a;
+    }
+    // The sheet's shadow on the page beneath, as wide as the sheet still reaches over it.
+    cast.style.width = `${Math.max(0, maxX)}px`;
+    cast.style.opacity = maxX > 1 ? String(Math.min(0.55, (0.9 * lift) / STRIPS)) : '0';
+  };
+  return { el: wrap, update };
+}
+
+/**
+ * Pages that turn like a book's. Going forward the current page peels off its free edge and over the spine at the
+ * left; going back it comes in from the left and lays down. Non-current leaves are inert and hidden from assistive tech.
+ */
+export function Book({ pages, noun, labels, current, onTurn, onBeforeTurn, className = '' }: BookProps) {
   const { reduceMotion } = useMotion();
   const [cur, setCur] = useState(current ?? 0);
   const busy = useRef(false);
   const leaves = useRef<(HTMLDivElement | null)[]>([]);
   const stage = useRef<HTMLDivElement>(null);
+  const raf = useRef(0);
   const curRef = useRef(0);
   curRef.current = cur;
 
@@ -58,6 +116,8 @@ export function Book({ pages, noun, labels, current, onTurn, className = '' }: B
   // Controlled mode: follow the parent, one turn at a time (after a turn ends, `cur` changes and this runs again).
   useEffect(() => { if (current !== undefined && current !== cur) go(current); }, [current, cur]);
 
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+
   // Photos report their shape after loading, which changes the leaf's height.
   useEffect(() => {
     if (!window.ResizeObserver) return;
@@ -67,22 +127,38 @@ export function Book({ pages, noun, labels, current, onTurn, className = '' }: B
   }, [pages.length]);
 
   const go = (n: number) => {
-    if (busy.current || n < 0 || n >= pages.length || n === cur) return;
+    const st = stage.current;
+    if (busy.current || n < 0 || n >= pages.length || n === cur || !st) return;
     const from = leaves.current[cur];
     const to = leaves.current[n];
     if (!from || !to) return;
-    if (reduceMotion || !from.animate) { setCur(n); onTurn?.(n); return; }
+    onBeforeTurn?.(n);
+    if (reduceMotion) { setCur(n); onTurn?.(n); return; }
 
     busy.current = true;
     onTurn?.(n);
-    fit(cur, n);
     const fwd = n > cur;
-    const moving = fwd ? from : to;
-    const still = fwd ? to : from;
-    still.classList.add('on'); still.style.zIndex = '1';
-    moving.classList.add('on'); moving.style.zIndex = '3';
-    const anim = moving.animate(fwd ? LIFT : LAY, { duration: 950, easing: 'cubic-bezier(.45,.05,.25,1)' });
-    anim.onfinish = () => { anim.cancel(); busy.current = false; setCur(n); show(n); fit(n); };
+    // The sheet is a copy of the page that moves: the old page going forward, the new page coming back.
+    const rect = st.getBoundingClientRect();
+    const src = fwd ? from : to;
+    const H = Math.min(src.scrollHeight, Math.max(200, window.innerHeight - Math.max(rect.top, 0)));
+    const sheet = makeSheet(src, st.clientWidth, H, window.innerHeight / 2 - rect.top, rnd() * 0.8);
+    st.append(sheet.el);
+    fit(n);
+    if (fwd) show(n); // the new page is already waiting underneath
+    sheet.update(fwd ? 0 : 1);
+
+    const dur = DURATION * (1 + 0.08 * rnd());
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const k = clamp01((now - t0) / dur);
+      sheet.update(fwd ? k : 1 - k);
+      if (k < 1) { raf.current = requestAnimationFrame(tick); return; }
+      sheet.el.remove();
+      busy.current = false;
+      setCur(n); show(n); fit(n);
+    };
+    raf.current = requestAnimationFrame(tick);
   };
 
   const onKeyDown = (e: KeyboardEvent) => {

@@ -3279,15 +3279,13 @@ h1.nameplate {
 /* ---------- Book: pages that turn ---------- */
 /* Stop Chrome's scroll anchoring from jumping the page while a leaf is mid-turn */
 .book, .book * { overflow-anchor: none; }
-.book-stage { position: relative; isolation: isolate; display: grid; perspective: 2600px; transition: height .35s ease; }
+.book-stage { position: relative; isolation: isolate; display: grid; transition: height .35s ease; }
 @media (prefers-reduced-motion: reduce) { .book-stage { transition: none; } }
 .spread {
   grid-area: 1 / 1;
   position: relative; /* contains absolutely positioned .sr-only text, so the leaf's clipping hides it too */
   align-self: start;
   background: var(--paper);
-  transform-origin: left center;
-  backface-visibility: hidden;
   visibility: hidden;
   padding: 0 0 0.25rem;
 }
@@ -3432,3 +3430,13 @@ details.more ul { padding-left: 1.2rem; margin: 0.25rem 0 0.6rem; }
 .book--sections > .book-nav { margin: 1.5rem var(--gutter) 0; }
 /* Experience, Skills and Education share one page: give the later headings room */
 .np-section > * ~ .section-head { margin-top: 3.5rem; }
+
+/* The page that bends while it turns (built in Book.tsx). Matte: shade only, no highlights. */
+.sheet { position: absolute; left: 0; top: 0; z-index: 10; pointer-events: none; perspective: 2600px; overflow-x: clip; }
+.sheet-cast { position: absolute; left: 0; top: 0; height: 100%; opacity: 0; filter: blur(7px);
+  background: linear-gradient(to right, rgba(0,0,0,.5), rgba(0,0,0,.22) 60%, transparent); }
+.hinge { position: absolute; top: 0; transform-origin: 0 50%; transform-style: preserve-3d; }
+.face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; }
+.face.back { background: var(--paper); transform: rotateY(180deg); }
+.shade { position: absolute; inset: 0; z-index: 6; background: #000; opacity: var(--s, 0); pointer-events: none; }
+.sheet-page { position: absolute; top: 0; grid-area: auto; visibility: visible; }

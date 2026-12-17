@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'preact/compat';
+import { useState, useEffect } from 'preact/compat';
 import { FrontPage } from './FrontPage';
 import { Projects } from './projects';
 import { Experiences } from './Experiences';
@@ -96,7 +96,7 @@ export function NewspaperPage({ onViewAllProjects, onViewAllPhotos, onViewAllSke
   // Each section is a leaf of one big book; the URL hash says which leaf is showing.
   const [section, setSection] = useState(() => Math.max(0, sectionFromHash()));
   useEffect(() => {
-    const sync = () => { const i = sectionFromHash(); if (i >= 0) setSection(i); }; 
+    const sync = () => { const i = window.location.hash ? sectionFromHash() : 0; if (i >= 0) setSection(i); }; // no hash is the front page 
     window.addEventListener('sectionchange', sync);
     return () => window.removeEventListener('sectionchange', sync);
   }, []);
@@ -105,12 +105,11 @@ export function NewspaperPage({ onViewAllProjects, onViewAllPhotos, onViewAllSke
     setSection(n);
     window.history.pushState({}, '', `/#${SECTIONS[n].id}`);
   };
-  // A new page starts at its top, just under the masthead (not on first load, which may target Contact).
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    window.scrollTo({ top: section === 0 ? 0 : (document.getElementById('sections')?.offsetTop ?? 0) - 56 });
-  }, [section]);
+  // A new page starts at its top, just under the masthead. Instant, so the turn starts from a settled view.
+  const toTop = (n: number) => {
+    const top = document.getElementById('sections')?.getBoundingClientRect().top ?? 0;
+    window.scrollTo({ top: n === 0 ? 0 : Math.max(0, top + window.scrollY - 56), behavior: 'instant' });
+  };
 
   const viewAll = (label: string, onClick: () => void) => (
     <button className="view-all-btn" onClick={onClick}>{label} ↗</button>
@@ -155,6 +154,7 @@ export function NewspaperPage({ onViewAllProjects, onViewAllPhotos, onViewAllSke
           labels={SECTIONS.map(x => x.label)}
           current={section}
           onTurn={turnTo}
+          onBeforeTurn={toTop}
         />
       </div>
     </div>
