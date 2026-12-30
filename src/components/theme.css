@@ -5,7 +5,7 @@
   --ink:         #1a1a18;
   --mast:        #b5121b;
   --gold:        #c8a84b;
-  --ink-fade:    rgba(26, 26, 24, 0.68);
+  --ink-fade:    rgba(26, 26, 24, 0.78);
   --ink-faint:   rgba(26, 26, 24, 0.28);
   --card-bg:     #f5f1e8;
   --card-border: rgba(26, 26, 24, 0.22);
@@ -20,7 +20,7 @@
   --ink:         #e8e0d0;
   --mast:        #e5473f;
   --gold:        #c8a84b;
-  --ink-fade:    rgba(232, 224, 208, 0.68);
+  --ink-fade:    rgba(232, 224, 208, 0.78);
   --ink-faint:   rgba(232, 224, 208, 0.25);
   --card-bg:     #1a1a18;
   --card-border: rgba(232, 224, 208, 0.22);
@@ -35,7 +35,7 @@
   --ink:         #3d2b10;
   --mast:        #8b4513;
   --gold:        #a07820;
-  --ink-fade:    rgba(61, 43, 16, 0.68);
+  --ink-fade:    rgba(61, 43, 16, 0.86);
   --ink-faint:   rgba(61, 43, 16, 0.28);
   --card-bg:     #ede2cc;
   --card-border: rgba(61, 43, 16, 0.25);
@@ -50,7 +50,7 @@
   --ink:         #0d1e38;
   --mast:        #1a4b8c;
   --gold:        #4a7fd0;
-  --ink-fade:    rgba(13, 30, 56, 0.68);
+  --ink-fade:    rgba(13, 30, 56, 0.78);
   --ink-faint:   rgba(13, 30, 56, 0.28);
   --card-bg:     #f2f6fc;
   --card-border: rgba(13, 30, 56, 0.22);
@@ -65,7 +65,7 @@
   --ink:         #0f2010;
   --mast:        #1a6b2a;
   --gold:        #3a8a4a;
-  --ink-fade:    rgba(15, 32, 16, 0.68);
+  --ink-fade:    rgba(15, 32, 16, 0.78);
   --ink-faint:   rgba(15, 32, 16, 0.26);
   --card-bg:     #f5f9f3;
   --card-border: rgba(15, 32, 16, 0.22);
@@ -80,7 +80,7 @@
   --ink:         #0d0d0d;
   --mast:        #cc0000;
   --gold:        #555555;
-  --ink-fade:    rgba(13, 13, 13, 0.68);
+  --ink-fade:    rgba(13, 13, 13, 0.78);
   --ink-faint:   rgba(13, 13, 13, 0.24);
   --card-bg:     #faf8f5;
   --card-border: rgba(13, 13, 13, 0.18);

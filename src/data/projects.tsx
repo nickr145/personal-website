@@ -138,7 +138,6 @@ export const projects: Project[] = [
     title: strings.cropTitle,
     description: strings.cropDescription,
     tags: strings.cropTags,
-    repo: strings.cropRepo,
     image: lazLogo,
     date: "2025-07",
   },

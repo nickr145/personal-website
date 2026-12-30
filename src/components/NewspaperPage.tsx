@@ -1,4 +1,6 @@
-import { lazy, Suspense, useState, useEffect } from 'preact/compat';
+import { Candles } from './Candles';
+import { useState, Fragment } from 'preact/compat';
+import { FrontPage } from './FrontPage';
 import { Projects } from './projects';
 import { Experiences } from './Experiences';
 import { Skills } from './Skills';
@@ -7,201 +9,127 @@ import { Footer } from './Footer';
 import { galleryImages } from '../data/gallery';
 import { sketchImages } from '../data/sketchbook';
 import GalleryModal from './GalleryModal';
+import { SectionHead } from './SectionHead';
 import { WritingsSection } from './WritingsSection';
+import { Tomes } from './Tomes';
 
-const FrontPage = lazy(() =>
-  import('./FrontPage').then(m => ({ default: m.FrontPage }))
-);
+// The home page shows the five-star photos; the Archive page has all of them.
+const topPicks = galleryImages.filter((img) => img.rating === 5);
 
-const featuredPhotos = galleryImages.filter(img => img.rating === 5).slice(0, 5);
+function chunk<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
 
-function GallerySection() {
+type Photo = { id: string; src: string; alt: string; caption?: string; width?: number; height?: number };
+
+/**
+ * Every photo in justified rows: widths follow the images' own shapes so a row has one height and nothing is
+ * cropped. The lightbox spans the whole set.
+ */
+function PhotoGrid({ images, perRow, variant }: { images: Photo[]; perRow: number; variant: 'photo' | 'sketch' }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   return (
     <>
-      <p className="section-intro">
-        A selection of my favourite shots - landscapes, wildlife, and night skies captured mostly on trips across North America.
-        Click any photo to open it full-screen; hover to reveal the caption.
-      </p>
-      <div className="gallery-grid">
-        {featuredPhotos.map((img, i) => (
-          <button
-            key={img.id}
-            className="gallery-item"
-            onClick={() => setLightboxIndex(i)}
-            aria-label={`Open ${img.alt}`}
-          >
-            <img src={img.src} alt={img.alt} loading="lazy" />
-            {img.caption && <div className="gallery-caption">{img.caption}</div>}
-          </button>
+      <Tomes className={`photo-grid photo-grid--${variant}`} item=".ph">
+        {chunk(images, perRow).map((row, ri) => (
+          <div key={ri} className="photo-row">
+            {row.map((img, i) => (
+              <button
+                key={img.id}
+                className="ph"
+                style={img.width && img.height ? { '--ar': img.width / img.height } : undefined}
+                type="button"
+                onClick={() => setLightboxIndex(ri * perRow + i)}
+                aria-label={`Open ${img.alt}`}
+              >
+                <span className="box">
+                  <img
+                    src={img.src}
+                    alt={img.alt}
+                    loading="lazy"
+                    onLoad={(e) => {
+                      const el = e.currentTarget;
+                      el.closest<HTMLElement>('.ph')?.style.setProperty('--ar', String(el.naturalWidth / el.naturalHeight));
+                    }}
+                  />
+                </span>
+                <span className="cap">{img.caption || img.alt}</span>
+              </button>
+            ))}
+          </div>
         ))}
-      </div>
+      </Tomes>
       {lightboxIndex !== null && (
-        <GalleryModal
-          images={featuredPhotos}
-          startIndex={lightboxIndex}
-          onClose={() => setLightboxIndex(null)}
-        />
+        <GalleryModal images={images} startIndex={lightboxIndex} onClose={() => setLightboxIndex(null)} />
       )}
     </>
   );
 }
 
+function GallerySection() {
+  return <PhotoGrid images={topPicks} perRow={4} variant="photo" />;
+}
+
 function SketchbookSection() {
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   return (
-    <>
-      <p className="section-intro">
-        Pencil and ink sketches from my spare time - portraits, studies, and whatever else I felt like drawing.
-        Click any sketch to open it full-screen.
-      </p>
-      <div className="gallery-grid">
-        {sketchImages.map((img, i) => (
-          <button
-            key={img.id}
-            className="gallery-item"
-            onClick={() => setLightboxIndex(i)}
-            aria-label={`Open ${img.alt}`}
-          >
-            <img src={img.src} alt={img.alt} loading="lazy" />
-            {img.caption && <div className="gallery-caption">{img.caption}</div>}
-          </button>
-        ))}
-      </div>
-      {lightboxIndex !== null && (
-        <GalleryModal
-          images={sketchImages}
-          startIndex={lightboxIndex}
-          onClose={() => setLightboxIndex(null)}
-        />
-      )}
-    </>
+    <PhotoGrid
+      images={sketchImages.map((img, i) => ({ ...img, alt: `Sketch ${i + 1}`, caption: img.caption || `Sketch ${i + 1}` }))}
+      perRow={3}
+      variant="sketch"
+    />
   );
 }
 
 interface NewspaperPageProps {
   onViewAllProjects: () => void;
   onViewAllPhotos: () => void;
-  onViewAllSketches: () => void;
   onViewAllWritings: () => void;
   onOpenWriting: (slug: string) => void;
-  onInkTrigger: () => void;
+  onEggTrigger: () => void;
 }
 
-export function NewspaperPage({ onViewAllProjects, onViewAllPhotos, onViewAllSketches, onViewAllWritings, onOpenWriting, onInkTrigger }: NewspaperPageProps) {
-  // Scroll-triggered fade-in for all content sections
-  useEffect(() => {
-    const sections = Array.from(
-      document.querySelectorAll<HTMLElement>('.np-section:not(.np-section--front)')
-    );
-    sections.forEach(s => s.classList.add('js-fade'));
+export function NewspaperPage({ onViewAllProjects, onViewAllPhotos, onViewAllWritings, onOpenWriting, onEggTrigger }: NewspaperPageProps) {
+  const viewAll = (label: string, onClick: () => void) => (
+    <button className="view-all-btn" onClick={onClick}>{label} ↗</button>
+  );
 
-    const obs = new IntersectionObserver(
-      entries => entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.remove('js-fade');
-          e.target.classList.add('section-visible');
-          obs.unobserve(e.target);
-        }
-      }),
-      { threshold: 0.06 }
-    );
-
-    sections.forEach(s => obs.observe(s));
-    return () => obs.disconnect();
-  }, []);
+  const pages = [
+    <section id="profile" className="np-section np-section--front"><FrontPage /></section>,
+    <section id="projects" className="np-section" aria-label="Projects">
+      <SectionHead title="Projects" tagline="Latest work" action={viewAll('Filter by tag', onViewAllProjects)} />
+      <Projects />
+    </section>,
+    <section id="experiences" className="np-section" aria-label="Experience">
+      <SectionHead title="Experience" tagline="Career, skills and schooling" />
+      <Experiences />
+      <SectionHead title="Skills" tagline="Spells, charms &amp; tools" />
+      <Skills />
+      <SectionHead title="Education" tagline="The course register" />
+      <Education />
+      <Candles />
+    </section>,
+    <section id="writings" className="np-section" aria-label="Writings">
+      <SectionHead title="Writings" tagline="Research &amp; ideas" action={viewAll('All writings', onViewAllWritings)} />
+      <WritingsSection onOpenWriting={onOpenWriting} />
+    </section>,
+    <section id="gallery" className="np-section" aria-label="Gallery">
+      <SectionHead title="Gallery" tagline="Photographs that wake up. Select one to enlarge." action={viewAll(`All ${galleryImages.length} photos`, onViewAllPhotos)} />
+      <GallerySection />
+    </section>,
+    <section id="sketchbook" className="np-section" aria-label="Sketchbook">
+      <SectionHead title="Sketchbook" tagline="Pencil and paper, away from the screen" />
+      <SketchbookSection />
+    </section>,
+    <Footer onEggTrigger={onEggTrigger} />,
+  ];
 
   return (
     <div className="newspaper-page">
-      <section id="profile" className="np-section np-section--front">
-        <Suspense fallback={<div className="front-page-loading" />}>
-          <FrontPage />
-        </Suspense>
-      </section>
-
-      <section id="projects" className="np-section">
-        <div className="np-section-header">
-          <div>
-            <span className="section-eyebrow">Latest Work</span>
-            <h2 className="section-headline">Projects</h2>
-          </div>
-          <button className="view-all-btn" onClick={onViewAllProjects}>
-            View All Projects ↗
-          </button>
-        </div>
-        <Projects />
-      </section>
-
-      <section id="writings" className="np-section">
-        <div className="np-section-header">
-          <div>
-            <span className="section-eyebrow">Research &amp; Ideas</span>
-            <h2 className="section-headline">Writings</h2>
-          </div>
-          <button className="view-all-btn" onClick={onViewAllWritings}>
-            All Writings ↗
-          </button>
-        </div>
-        <WritingsSection onOpenWriting={onOpenWriting} />
-      </section>
-
-      <section id="experiences" className="np-section">
-        <div className="np-section-header">
-          <div>
-            <span className="section-eyebrow">Career</span>
-            <h2 className="section-headline">Experience</h2>
-          </div>
-        </div>
-        <Experiences />
-      </section>
-
-      <section id="skills" className="np-section">
-        <div className="np-section-header">
-          <div>
-            <span className="section-eyebrow">Expertise</span>
-            <h2 className="section-headline">Technical Skills &amp; Tools</h2>
-          </div>
-        </div>
-        <Skills />
-      </section>
-
-      <section id="education" className="np-section">
-        <div className="np-section-header">
-          <div>
-            <span className="section-eyebrow">Academic Background</span>
-            <h2 className="section-headline">Education</h2>
-          </div>
-        </div>
-        <Education />
-      </section>
-
-      <section id="gallery" className="np-section">
-        <div className="np-section-header">
-          <div>
-            <span className="section-eyebrow">Arts &amp; Leisure</span>
-            <h2 className="section-headline">Gallery</h2>
-          </div>
-          <button className="view-all-btn" onClick={onViewAllPhotos}>
-            View All Photos ↗
-          </button>
-        </div>
-        <GallerySection />
-      </section>
-
-      <section id="sketchbook" className="np-section">
-        <div className="np-section-header">
-          <div>
-            <span className="section-eyebrow">Arts &amp; Leisure</span>
-            <h2 className="section-headline">Sketchbook</h2>
-          </div>
-          <button className="view-all-btn" onClick={onViewAllSketches}>
-            View All Sketches ↗
-          </button>
-        </div>
-        <SketchbookSection />
-      </section>
-
-      <Footer onInkTrigger={onInkTrigger} />
+      <div id="sections">
+        {pages.map((page, i) => <Fragment key={i}>{page}</Fragment>)}
+      </div>
     </div>
   );
 }

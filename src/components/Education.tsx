@@ -1,4 +1,6 @@
 import { educationEntries } from '../data/education';
+import { courses } from '../data/courses';
+import { Inkwell } from './Inkwell';
 
 export function Education() {
   return (
@@ -11,14 +13,18 @@ export function Education() {
             <h3 className="education-degree">{entry.degree}</h3>
             <div className="education-institution">{entry.institution}</div>
 
-            <div className="education-courses-wrap">
-              <span className="education-courses-label">Courses completed:</span>
-              <div className="education-courses">
-                {entry.courses.map((c) => (
-                  <span key={c} className="skill-chip">{c}</span>
-                ))}
-              </div>
-            </div>
+            <Inkwell sr={`at ${entry.institution}`} open="Show courses" close="Close courses" farewell="Mischief managed.">
+              {(w) => (
+                <ul className="course-list">
+                  {courses.filter((c) => c.school === entry.school).map((c) => (
+                    <li key={c.code}>
+                      <b>{w(c.code)}</b>
+                      <span><em>{w(c.title)}</em> <small>{w(c.note)}</small></span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Inkwell>
           </div>
         </article>
       ))}

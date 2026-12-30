@@ -1,18 +1,10 @@
-import { skillCategories } from '../data/skills';
+import { skillCategories, skillNotes } from '../data/skills';
+import { Spellbook, roman } from './Spellbook';
 
-export function Skills() {
-  return (
-    <div className="skills-grid">
-      {skillCategories.map((cat) => (
-        <div key={cat.category} className="skills-row">
-          <span className="skills-category">{cat.category}</span>
-          <div className="skills-items">
-            {cat.items.map((item) => (
-              <span key={item} className="skill-chip">{item}</span>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
+const rows = skillCategories.map((c, i) => ({
+  kicker: `Chapter ${roman(i)}`,
+  title: c.category,
+  items: c.items.map((s) => ({ key: s, label: s, pop: skillNotes[s] })),
+}));
+
+export const Skills = () => <Spellbook rows={rows} hint="Tap an underlined skill to see where I have used it." />;
