@@ -26,7 +26,7 @@ export function Experiences() {
                   <p className="j">{exp.summary}</p>
                 </div>
               </div>
-              <Inkwell sr={`for ${exp.role} at ${exp.company}`}>
+              <Inkwell sr={`for ${exp.role} at ${exp.company}`} farewell="Mischief managed.">
                 {(w) => (
                   <>
                     <ul>
