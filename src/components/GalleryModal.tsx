@@ -72,10 +72,10 @@ export default function GalleryModal({ images, startIndex = 0, onClose }: Props)
 
   const modalContent = (
     <div style={overlay} onClick={onClose}>
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={img.alt || 'Image viewer'} style={content} onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="gm" role="dialog" aria-modal="true" aria-label={img.alt || 'Image viewer'} style={content} onClick={(e) => e.stopPropagation()}>
   <button aria-label="Close" onClick={(e) => { e.stopPropagation(); onClose(); }} style={closeBtn}>×</button>
         <div style={imageWrap}>
-          <img src={img.src} alt={img.alt} style={imgStyle} />
+          <img key={img.id} className="gm-img" src={img.src} alt={img.alt} style={imgStyle} />
           <button aria-label="Previous" onClick={() => setIndex((i:number) => Math.max(0, i - 1))} style={navLeft}>{'‹'}</button>
           <button aria-label="Next" onClick={() => setIndex((i:number) => Math.min(images.length - 1, i + 1))} style={navRight}>{'›'}</button>
         </div>
@@ -104,11 +104,12 @@ const content: any = {
   background: 'var(--paper, #fff)',
   color: 'var(--ink, #1a1a18)',
   padding: 20,
-  borderRadius: 10,
+  borderRadius: 2,
+  border: '2px solid var(--gm-gold, #b8860b)',
   width: '90%',
   maxWidth: 1100,
   position: 'relative',
-  boxShadow: '0 12px 40px rgba(0,0,0,0.28)'
+  boxShadow: '0 12px 40px rgba(0,0,0,0.35), 0 0 28px color-mix(in srgb, var(--gm-gold, #b8860b) 40%, transparent)'
 };
 
 const closeBtn: any = { position: 'absolute', right: 12, top: 12, fontSize: 22, border: '1px solid var(--ink-faint, rgba(0,0,0,0.2))', color: 'var(--ink, #1a1a18)', background: 'var(--paper, #fff)', minWidth: 44, minHeight: 44, padding: '6px 10px', borderRadius: 6, cursor: 'pointer', zIndex: 10050, pointerEvents: 'auto' };

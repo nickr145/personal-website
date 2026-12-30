@@ -103,7 +103,7 @@ export function WritingPost({ slug, onBack }: WritingPostProps) {
     return (
       <main id="main" tabIndex={-1} className="layout-root">
         <div className="projects-collection-header">
-          <button className="back-button" onClick={onBack} aria-label="Go back">
+          <button className="back-button" onClick={onBack}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
@@ -118,7 +118,7 @@ export function WritingPost({ slug, onBack }: WritingPostProps) {
   return (
     <main id="main" tabIndex={-1} className="layout-root">
       <div className="writing-post-header">
-        <button className="back-button" onClick={onBack} aria-label="Go back">
+        <button className="back-button" onClick={onBack}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M19 12H5M12 19l-7-7 7-7" />
           </svg>

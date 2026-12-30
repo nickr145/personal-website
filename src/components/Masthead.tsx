@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { ThemeDropdown } from './ThemeDropdown';
 
-type Page = 'home' | 'projects' | 'photography' | 'sketchbook' | 'writings' | 'writing';
+type Page = 'home' | 'projects' | 'photography' | 'sketchbook' | 'writings' | 'writing' | 'notfound';
 
 interface MastheadProps {
   currentPage: Page;

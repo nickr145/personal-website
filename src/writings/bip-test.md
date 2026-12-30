@@ -157,4 +157,4 @@ The tools that cracked this one are decades newer than the problem.
 
 ---
 
-*Implementation by Nicholas Rebello, June 2026. Full code available [here](https://github.com/nickr145/bipartiteness-tester).*
+*Implementation by me, June 2026. Full code available [here](https://github.com/nickr145/bipartiteness-tester).*

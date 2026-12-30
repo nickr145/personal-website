@@ -1,14 +1,10 @@
-import { skillCategories } from '../data/skills';
+import { skillCategories, skillNotes } from '../data/skills';
+import { Spellbook, roman } from './Spellbook';
 
-export function Skills() {
-  return (
-    <dl className="skills">
-      {skillCategories.map((cat) => (
-        <div key={cat.category}>
-          <dt>{cat.category}</dt>
-          <dd>{cat.items.join(', ')}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
+const rows = skillCategories.map((c, i) => ({
+  kicker: `Chapter ${roman(i)}`,
+  title: c.category,
+  items: c.items.map((s) => ({ key: s, label: s, pop: skillNotes[s] })),
+}));
+
+export const Skills = () => <Spellbook rows={rows} hint="Tap an underlined skill to see where I have used it." />;

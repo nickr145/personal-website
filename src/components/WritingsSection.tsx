@@ -1,4 +1,5 @@
 import { TagCloud } from './TagCloud';
+import { Tomes } from './Tomes';
 import { writings } from '../data/writings';
 
 interface WritingsSectionProps {
@@ -9,9 +10,9 @@ export function WritingsSection({ onOpenWriting }: WritingsSectionProps) {
   const featured = writings.filter(w => w.featured);
 
   return (
-    <div className="writings-list">
+    <Tomes className="writings-list">
       {featured.map(writing => (
-        <div key={writing.slug} className="writing-row">
+        <div key={writing.slug} className="writing-row tome">
           <span className="writing-row-date">{writing.date}</span>
           <div className="writing-row-body">
             <a
@@ -26,6 +27,6 @@ export function WritingsSection({ onOpenWriting }: WritingsSectionProps) {
           <TagCloud tags={writing.tags} className="writing-tags" />
         </div>
       ))}
-    </div>
+    </Tomes>
   );
 }

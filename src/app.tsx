@@ -7,9 +7,11 @@ import { SketchbookCollection } from './components/SketchbookCollection';
 import { WritingsCollection } from './components/WritingsCollection';
 import { WritingPost } from './components/WritingPost';
 import { LoadingScreen } from './components/LoadingScreen';
-import { EasterEgg } from './components/EasterEgg';
+import { CatEgg } from './components/CatEgg';
+import { NotFound } from './components/NotFound';
+import { writings } from './data/writings';
 
-type Page = 'home' | 'projects' | 'photography' | 'sketchbook' | 'writings' | 'writing';
+type Page = 'home' | 'projects' | 'photography' | 'sketchbook' | 'writings' | 'writing' | 'notfound';
 
 function normalizePath(path: string): string {
   return path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
@@ -21,8 +23,8 @@ function pathToPage(rawPath: string): Page {
   if (path === '/photography') return 'photography';
   if (path === '/sketchbook')  return 'sketchbook';
   if (path === '/writings')    return 'writings';
-  if (path.startsWith('/writings/')) return 'writing';
-  return 'home';
+  if (path.startsWith('/writings/')) return writings.some(w => w.slug === path.slice('/writings/'.length)) ? 'writing' : 'notfound';
+  return path === '/' ? 'home' : 'notfound';
 }
 
 function pathToSlug(rawPath: string): string | null {
@@ -64,16 +66,16 @@ export function App() {
   const [currentSlug, setCurrentSlug] = useState<string | null>(
     () => pathToSlug(window.location.pathname)
   );
-  const [inkActive, setInkActive] = useState(false);
+  const [eggActive, setEggActive] = useState(false);
 
-  // Konami code → ink splatter easter egg. Works on every page; the clue lives on the Contact page.
+  // Konami code → cat easter egg (a second time sends him away). Works on every page; the clue lives on the Contact page.
   // Capture phase, and mid-sequence keys are swallowed so the book's arrow-key page turning cannot fire on ← →.
   useEffect(() => {
     let idx = 0;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === KONAMI[idx]) {
         idx++;
-        if (idx === KONAMI.length) { setInkActive(true); idx = 0; }
+        if (idx === KONAMI.length) { setEggActive(a => !a); idx = 0; }
         else if (idx > 1) e.stopPropagation();
       } else {
         idx = e.key === KONAMI[0] ? 1 : 0;
@@ -91,8 +93,24 @@ export function App() {
     }
   }, [loading]);
 
-  // Sections are pages of one book: tell it which to show.
-  const showSection = (_id: string) => { window.dispatchEvent(new Event('sectionchange')); };
+  const showSection = (id: string) => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById(id)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  useEffect(() => {
+    const name = 'Nicholas Rebello';
+    const titles: Record<Page, string> = {
+      home: `${name} | Software Engineer`,
+      projects: `Projects | ${name}`,
+      photography: `Photography | ${name}`,
+      sketchbook: `Sketchbook | ${name}`,
+      writings: `Writings | ${name}`,
+      writing: `${writings.find(w => w.slug === currentSlug)?.title ?? 'Writing'} | ${name}`,
+      notfound: `Page not found | ${name}`,
+    };
+    document.title = titles[currentPage];
+  }, [currentPage, currentSlug]);
 
   const navigate = (page: Page, slug?: string) => {
     document.documentElement.style.scrollBehavior = 'auto';
@@ -106,7 +124,6 @@ export function App() {
     window.history.pushState({}, '', url);
     setCurrentPage(page);
     setCurrentSlug(slug ?? null);
-    if (page === 'home') window.dispatchEvent(new Event('sectionchange')); // NJR: turn back to the front page
     requestAnimationFrame(() => { document.documentElement.style.scrollBehavior = ''; });
   };
 
@@ -128,8 +145,8 @@ export function App() {
 
   if (loading) return <LoadingScreen onDone={() => { sessionStorage.setItem('intro-seen', '1'); setLoading(false); }} />;
 
-  const inkSplatter = inkActive && (
-    <EasterEgg onDone={() => setInkActive(false)} />
+  const egg = eggActive && (
+    <CatEgg onDone={() => setEggActive(false)} />
   );
 
   const masthead = (
@@ -140,10 +157,11 @@ export function App() {
     />
   );
 
-  if (currentPage === 'projects')    return <>{masthead}<ProjectsCollection onBack={() => { navigate('home'); setTimeout(() => scrollToSection('projects'), 150); }} />{inkSplatter}</>;
-  if (currentPage === 'photography') return <>{masthead}<GalleryCollection onBack={() => { navigate('home'); setTimeout(() => scrollToSection('gallery'), 150); }} />{inkSplatter}</>;
-  if (currentPage === 'sketchbook')  return <>{masthead}<SketchbookCollection onBack={() => { navigate('home'); setTimeout(() => scrollToSection('sketchbook'), 150); }} />{inkSplatter}</>;
-  if (currentPage === 'writings')    return <>{masthead}<WritingsCollection onOpenWriting={slug => navigate('writing', slug)} onBack={() => { navigate('home'); setTimeout(() => scrollToSection('writings'), 150); }} />{inkSplatter}</>;
+  if (currentPage === 'notfound')    return <>{masthead}<NotFound onHome={() => navigate('home')} />{egg}</>;
+  if (currentPage === 'projects')    return <>{masthead}<ProjectsCollection onBack={() => { navigate('home'); setTimeout(() => scrollToSection('projects'), 150); }} />{egg}</>;
+  if (currentPage === 'photography') return <>{masthead}<GalleryCollection onBack={() => { navigate('home'); setTimeout(() => scrollToSection('gallery'), 150); }} />{egg}</>;
+  if (currentPage === 'sketchbook')  return <>{masthead}<SketchbookCollection onBack={() => { navigate('home'); setTimeout(() => scrollToSection('sketchbook'), 150); }} />{egg}</>;
+  if (currentPage === 'writings')    return <>{masthead}<WritingsCollection onOpenWriting={slug => navigate('writing', slug)} onBack={() => { navigate('home'); setTimeout(() => scrollToSection('writings'), 150); }} />{egg}</>;
   if (currentPage === 'writing' && currentSlug) {
     return (
       <>
@@ -152,7 +170,7 @@ export function App() {
           slug={currentSlug}
           onBack={() => navigate('writings')}
         />
-        {inkSplatter}
+        {egg}
       </>
     );
   }
@@ -165,13 +183,12 @@ export function App() {
         <NewspaperPage
           onViewAllProjects={() => navigate('projects')}
           onViewAllPhotos={() => navigate('photography')}
-          onViewAllSketches={() => navigate('sketchbook')}
           onViewAllWritings={() => navigate('writings')}
           onOpenWriting={slug => navigate('writing', slug)}
-          onInkTrigger={() => setInkActive(true)}
+          onEggTrigger={() => setEggActive(true)}
         />
       </main>
-      {inkSplatter}
+      {egg}
     </>
   );
 }

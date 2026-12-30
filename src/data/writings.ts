@@ -21,25 +21,25 @@ const entries: Writing[] = [
     title: 'Beyond Frequency: An Information-Theoretic Approach to Byte-Pair Encoding',
     date: 'May 2026',
     summary:
-      'Standard byte-pair encoding (BPE) merges tokens blindly by frequency. What if we designed tokenization using information theory instead? I built significance-aware BPE and measured the impact: 7% better compression, 68% shorter sequences, and 6% lower perplexity on the same model. Here\'s what I learned.',
+      'Standard byte-pair encoding (BPE) merges tokens blindly by frequency. What if tokenization were designed using information theory instead? I built significance-aware BPE and measured the impact: 7% better compression, 68% shorter sequences, and 6% lower perplexity on the same model. Here\'s what I learned.',
     featured: true,
   },
   {
     slug: 'bip-test',
     tags: ["Property Testing", "Graph Algorithms", "Bipartiteness", "Semidefinite Programming", "Random Walks", "Sublinear Algorithms", "Python"],
-    title: 'Testing Bipartiteness in Logarithmic Rounds: From Theory to Implementation',
+    title: 'Testing Bipartiteness in Logarithmic Rounds: A Practical Implementation',
     date: 'June 2026',
     summary:
-      'A deep dive into how modern algorithm analysis can dramatically improve real-world performance. We explore the Fei & Rubinfeld (2026) breakthrough that cuts random walk complexity from O(log⁶ n) to O(log n) using semidefinite programming, walk through the elegant parity-based detection of odd cycles, and implement a fully-working tester that achieves 100% accuracy while running ~10,000× faster than theory predicts.',
+      'A deep dive into how modern algorithm analysis can dramatically improve real-world performance. I explore the Fei & Rubinfeld (2026) breakthrough that cuts random walk complexity from O(log⁶ n) to O(log n) using semidefinite programming, walk through the elegant parity-based detection of odd cycles, and implement a fully working tester that achieves 100% accuracy while running ~10,000× faster than theory predicts.',
     featured: true,
   },
   {
     slug: 'collatz-conjecture-computational-analysis',
     tags: ["Collatz Conjecture", "Number Theory", "Computational Mathematics", "Python"],
-    title: 'Computational Analysis of the Collatz Conjecture',
+    title: 'I Analyzed 8 Billion Numbers to Understand the Collatz Conjecture',
     date: 'July 2026',
     summary:
-      'An exploration of the famous unsolved problem in mathematics. We analyze the behavior of the Collatz sequence using computational methods, identify patterns, and discuss the implications for number theory and algorithm design.',
+      'An exploration of the famous unsolved problem in mathematics. I analyze the behavior of the Collatz sequence using computational methods, identify patterns, and discuss the implications for number theory and algorithm design.',
     featured: true,
   },
   {

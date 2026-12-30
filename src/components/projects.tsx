@@ -1,4 +1,5 @@
 import { projects, formatProjectDate } from '../data/projects';
+import { Inkwell } from './Inkwell';
 import { splitTitle, summaryFor } from '../data/projectSummaries';
 
 function spaNavigate(path: string) {
@@ -47,10 +48,9 @@ export function Projects() {
                     )}
                   </div>
                   {paragraphs.length > 0 && (
-                    <details className="more">
-                      <summary>Full write-up<span className="sr-only"> for {name}</span></summary>
-                      {paragraphs.map((para, i) => <p key={i}>{para.trim()}</p>)}
-                    </details>
+                    <Inkwell sr={`for ${name}`}>
+                      {(w) => paragraphs.map((para, i) => <p key={i}>{w(para.trim())}</p>)}
+                    </Inkwell>
                   )}
                 </div>
               </article>

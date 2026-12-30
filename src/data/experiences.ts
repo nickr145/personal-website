@@ -7,12 +7,19 @@ export type Experience = {
   summary: string;
   description: string;
   skills: string[];
+  /** Company logo, e.g. "/images/companies/cibc.svg". Without one the timeline shows the company name on a plate. */
+  image?: string;
+  /** Plate colour behind the logo, which is drawn in white unless `logoDark` is set. */
+  logoBg?: string;
+  logoDark?: boolean;
 };
 
 export const experiences: Experience[] = [
   {
     role: "Mobile iOS LiveLabs Developer",
     company: "CIBC",
+    image: "/images/companies/cibc.svg",
+    logoBg: "#c41f3e",
     startDate: "Sept 2024",
     endDate: "Dec 2024",
     summary: "Built a proof-of-concept credit card statement tracking app, combining modern SwiftUI with legacy Objective-C and applying MVVM for modularity.",
@@ -23,6 +30,8 @@ export const experiences: Experience[] = [
   {
     role: "Mobile iOS LiveLabs Developer",
     company: "CIBC",
+    image: "/images/companies/cibc.svg",
+    logoBg: "#c41f3e",
     startDate: "Jan 2024",
     endDate: "Apr 2024",
     summary: "Engineered a recommendation system: API workers to fetch user data, then Core ML and CreateML models to deliver tailored suggestions.",
@@ -33,6 +42,8 @@ export const experiences: Experience[] = [
   {
     role: "Software Application Developer",
     company: "CIBC",
+    image: "/images/companies/cibc.svg",
+    logoBg: "#c41f3e",
     startDate: "January 2023",
     endDate: "Apr 2023",
     summary: "Migrated a large Confluence database into a cleaner structure, and researched the strengths and limits of SwiftUI with small prototypes.",
@@ -43,6 +54,9 @@ export const experiences: Experience[] = [
   {
     role: "Teaching Assistant",
     company: "Lisgar Kumon",
+    image: "/images/companies/kumon.svg",
+    logoBg: "#8ecbf0",
+    logoDark: true,
     startDate: "2019",
     endDate: "2021",
     summary: "Explained hard concepts with graphs, drawings and analogies, and tracked homework. Student scores improved significantly.",

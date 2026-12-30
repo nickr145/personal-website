@@ -17,9 +17,7 @@ interface BookProps {
   onBeforeTurn?: (n: number) => void;
 }
 
-const STRIPS = 14;        // the sheet is cut into strips that bend against each other
-const LEAD = 0.22;        // the free edge starts this much of the turn before the spine end
-const DURATION = 1500;
+const DURATION = 1400;
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const rnd = () => Math.random() * 2 - 1;
 
@@ -32,52 +30,72 @@ const el = (cls: string, ...kids: HTMLElement[]) => {
 const shade = () => { const i = document.createElement('i'); i.className = 'shade'; return i; };
 
 /**
- * A page that bends like paper. A copy of the page is cut into strips; each strip hangs off the previous one, and the
- * free edge starts turning first, so the sheet peels off the screen with a curve and shows blank paper on its back.
- * `update(t)` draws the turn at t = 0 (flat, on top) to 1 (gone over the spine).
+ * A page that curls like paper. A copy of the page is cut into narrow strips that hang off each other. The page peels
+ * off from its free edge: a fold line sweeps left across it, the part past the fold wraps round a roll of fixed radius
+ * and lies back on itself, showing blank paper. `update(t)` draws the turn at t = 0 (flat, on top) to 1 (rolled away).
  */
-function makeSheet(src: HTMLElement, W: number, H: number, originY: number, tilt: number) {
+function makeSheet(src: HTMLElement, stageW: number, H: number, originY: number) {
+  // The sheet only covers the printed column, so the strips are narrow where it matters.
+  const box = src.getBoundingClientRect();
+  let lo = stageW, hi = 0;
+  src.querySelectorAll('img,p,h1,h2,h3,li,figure').forEach((n, k) => {
+    if (k > 400) return;
+    const b = n.getBoundingClientRect();
+    if (b.width) { lo = Math.min(lo, b.left - box.left); hi = Math.max(hi, b.right - box.left); }
+  });
+  if (lo >= hi) { lo = 0; hi = stageW; }
+  const x0 = Math.max(0, lo - 28);
+  const W = Math.min(stageW, hi + 28) - x0;
+  const r = Math.min(120, Math.max(40, W * 0.1)); // roll radius: stiffer paper is a bigger roll
+  const strips = Math.min(40, Math.max(24, Math.round((W * 8) / r)));
+  const w = W / strips;
+  const foldAt = (e: number) => W - e * (W + r); // where the page starts to curl; ends at -r so the roll is just off the left edge
   const wrap = el('sheet');
   wrap.setAttribute('aria-hidden', 'true');
-  wrap.style.cssText = `width:${W}px;height:${H}px;perspective-origin:50% ${originY}px`;
+  wrap.style.cssText = `left:${x0}px;width:${W}px;height:${H}px;perspective-origin:${stageW / 2 - x0}px ${originY}px`;
   const cast = el('sheet-cast');
   wrap.append(cast);
-  const w = W / STRIPS;
   const hinges: HTMLElement[] = [];
   let parent: HTMLElement = wrap;
-  for (let i = 0; i < STRIPS; i++) {
+  for (let i = 0; i < strips; i++) {
     const copy = src.cloneNode(true) as HTMLElement;
     copy.querySelectorAll(':scope > i').forEach(e => e.remove());
     copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
     ['id', 'inert', 'aria-hidden'].forEach(a => copy.removeAttribute(a));
     copy.className = 'spread on sheet-page';
-    copy.style.cssText = `left:${-i * w}px;width:${W}px`;
+    copy.style.cssText = `left:${-x0 - i * w}px;width:${stageW}px`;
     const hinge = el('hinge', el('face front', copy, shade()), el('face back', shade()));
     hinge.style.cssText = `width:${w}px;height:${H}px;left:${i ? w : 0}px`;
     parent.append(hinge);
     parent = hinge;
     hinges.push(hinge);
   }
-  const update = (t: number) => {
-    let prev = 0, x = 0, maxX = 0, lift = 0;
-    for (let i = 0; i < STRIPS; i++) {
-      const p = clamp01((t - (LEAD * (STRIPS - 1 - i)) / (STRIPS - 1)) / (1 - LEAD));
-      const a = -180 * p * p * (3 - 2 * p);
-      const rad = (a * Math.PI) / 180;
-      const roll = i === 0 ? `rotateZ(${(tilt * Math.sin(Math.PI * t)).toFixed(2)}deg) ` : '';
-      hinges[i].style.transform = `${roll}rotateY(${(a - prev).toFixed(2)}deg)`;
-      // Matte shading: strips facing away from the light darken, and so does a sharper bend.
-      hinges[i].style.setProperty('--s', Math.min(0.4, 0.22 * (1 - Math.abs(Math.cos(rad))) + 0.012 * Math.abs(a - prev)).toFixed(3));
+  const tone = (rad: number) => {
+    const d = 0.3 + 0.7 * Math.abs(Math.cos(rad - 0.644)) - 0.86;
+    return d > 0 ? `rgba(255,255,255,${(d * 1.2).toFixed(3)})` : `rgba(0,0,0,${(-d * 0.5).toFixed(3)})`;
+  };
+  const draw = (fold: number) => {
+    let prev = 0, prevRad = 0, x = 0, maxX = 0;
+    for (let i = 0; i < strips; i++) {
+      const rad = Math.min(Math.PI, Math.max(0, ((i + 0.5) * w - fold) / r)); // how far round the roll this strip is
+      const a = (-rad * 180) / Math.PI;
+      hinges[i].style.transform = `rotateY(${(a - prev).toFixed(2)}deg)`;
+      // Light from the upper left: paper tilted towards it brightens, paper edge-on to it darkens. Flat paper stays as is.
+      // Each strip blends from the shade of the one before to its own, so the roll reads as a curve, not a row of bars.
+      hinges[i].style.setProperty('--l', tone(prevRad));
+      hinges[i].style.setProperty('--r', tone(rad));
+      prevRad = rad;
       x += w * Math.cos(rad);
       maxX = Math.max(maxX, x);
-      lift += Math.abs(Math.sin(rad));
       prev = a;
     }
-    // The sheet's shadow on the page beneath, as wide as the sheet still reaches over it.
-    cast.style.width = `${Math.max(0, maxX)}px`;
-    cast.style.opacity = maxX > 1 ? String(Math.min(0.55, (0.9 * lift) / STRIPS)) : '0';
+    // The page's shadow on the sheet beneath, as wide as the curl still reaches over it.
+    cast.style.width = `${Math.max(0, maxX - Math.max(0, fold))}px`;
+    cast.style.left = `${Math.max(0, fold)}px`;
+    cast.style.opacity = maxX > 1 ? String(0.5 * Math.sin(Math.PI * clamp01((W - fold) / (W + r)))) : '0';
   };
-  return { el: wrap, update };
+  const update = (t: number) => draw(foldAt(t * t * (3 - 2 * t)));
+  return { el: wrap, update, draw, W, r, x0 };
 }
 
 /**
@@ -93,6 +111,8 @@ export function Book({ pages, noun, labels, current, onTurn, onBeforeTurn, class
   const raf = useRef(0);
   const curRef = useRef(0);
   curRef.current = cur;
+  const inked = useRef(new Set<number>());
+  const drag = useRef<null | { ctx: NonNullable<ReturnType<typeof begin>>; fold: number; startX: number; from: number }>(null);
 
   // The stage is as tall as the visible leaf (or the taller of the two mid-turn), not the tallest leaf.
   const fit = (...ns: number[]) => {
@@ -109,6 +129,8 @@ export function Book({ pages, noun, labels, current, onTurn, onBeforeTurn, class
       leaf.style.zIndex = on ? '2' : '0';
       leaf.toggleAttribute('inert', !on);
       leaf.setAttribute('aria-hidden', String(!on));
+      // Headlines ink in the first time a page is shown (CSS waits for the turn to finish).
+      if (on && !inked.current.has(k)) { inked.current.add(k); leaf.classList.add('inked'); }
     });
   };
   useEffect(() => { show(cur); fit(cur); }, [cur, pages.length]);
@@ -126,26 +148,33 @@ export function Book({ pages, noun, labels, current, onTurn, onBeforeTurn, class
     return () => ro.disconnect();
   }, [pages.length]);
 
-  const go = (n: number) => {
+  /** Builds the sheet for a turn to page n and puts the destination underneath; null if the turn cannot start. */
+  const begin = (n: number) => {
     const st = stage.current;
-    if (busy.current || n < 0 || n >= pages.length || n === cur || !st) return;
     const from = leaves.current[cur];
     const to = leaves.current[n];
-    if (!from || !to) return;
+    if (!st || !from || !to) return null;
     onBeforeTurn?.(n);
-    if (reduceMotion) { setCur(n); onTurn?.(n); return; }
-
-    busy.current = true;
-    onTurn?.(n);
     const fwd = n > cur;
     // The sheet is a copy of the page that moves: the old page going forward, the new page coming back.
     const rect = st.getBoundingClientRect();
     const src = fwd ? from : to;
     const H = Math.min(src.scrollHeight, Math.max(200, window.innerHeight - Math.max(rect.top, 0)));
-    const sheet = makeSheet(src, st.clientWidth, H, window.innerHeight / 2 - rect.top, rnd() * 0.8);
+    const sheet = makeSheet(src, st.clientWidth, H, window.innerHeight / 2 - rect.top);
     st.append(sheet.el);
     fit(n);
     if (fwd) show(n); // the new page is already waiting underneath
+    return { sheet, fwd, n, left: rect.left };
+  };
+
+  const go = (n: number) => {
+    if (busy.current || n < 0 || n >= pages.length || n === cur || !stage.current) return;
+    if (reduceMotion) { onBeforeTurn?.(n); setCur(n); onTurn?.(n); return; }
+    const ctx = begin(n);
+    if (!ctx) return;
+    const { sheet, fwd } = ctx;
+    busy.current = true;
+    onTurn?.(n);
     sheet.update(fwd ? 0 : 1);
 
     const dur = DURATION * (1 + 0.08 * rnd());
@@ -157,6 +186,46 @@ export function Book({ pages, noun, labels, current, onTurn, onBeforeTurn, class
       sheet.el.remove();
       busy.current = false;
       setCur(n); show(n); fit(n);
+    };
+    raf.current = requestAnimationFrame(tick);
+  };
+
+  // Drag a page by its edge: the right edge pulls the page forward, the left edge pulls the last one back.
+  const grab = (e: PointerEvent, fwd: boolean) => {
+    const n = fwd ? cur + 1 : cur - 1;
+    if (busy.current || e.button !== 0 || n < 0 || n >= pages.length) return;
+    const ctx = begin(n);
+    if (!ctx) return;
+    busy.current = true;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const fold = fwd ? ctx.sheet.W : -ctx.sheet.r;
+    ctx.sheet.draw(fold);
+    drag.current = { ctx, fold, startX: e.clientX, from: fold };
+  };
+  const moveDrag = (e: PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const { sheet } = d.ctx;
+    d.fold = Math.min(sheet.W, Math.max(-sheet.r, d.from + e.clientX - d.startX));
+    sheet.draw(d.fold);
+  };
+  const letGo = () => {
+    const d = drag.current;
+    if (!d) return;
+    drag.current = null;
+    const { sheet, fwd, n } = d.ctx;
+    const p = (sheet.W - d.fold) / (sheet.W + sheet.r); // how far over: 0 flat, 1 gone
+    const done = fwd ? p > 0.3 : p < 0.7;
+    const target = done === fwd ? -sheet.r : sheet.W; // forward ends rolled away, back ends laid flat
+    const start = d.fold, t0 = performance.now();
+    const tick = (now: number) => {
+      const k = clamp01((now - t0) / 320);
+      sheet.draw(start + (target - start) * (1 - (1 - k) * (1 - k)));
+      if (k < 1) { raf.current = requestAnimationFrame(tick); return; }
+      sheet.el.remove();
+      if (done) { setCur(n); show(n); fit(n); onTurn?.(n); }
+      else { show(cur); fit(cur); }
+      busy.current = false;
     };
     raf.current = requestAnimationFrame(tick);
   };
@@ -175,6 +244,18 @@ export function Book({ pages, noun, labels, current, onTurn, onBeforeTurn, class
           <div key={i} className="spread" ref={el => { leaves.current[i] = el; }}>
             {page}
           </div>
+        ))}
+        {!reduceMotion && [false, true].map(fwd => (fwd ? cur < pages.length - 1 : cur > 0) && (
+          <div
+            key={String(fwd)}
+            className={`book-edge ${fwd ? 'r' : 'l'}`}
+            aria-hidden="true"
+            title={fwd ? 'Drag to turn the page' : 'Drag to turn back'}
+            onPointerDown={e => grab(e, fwd)}
+            onPointerMove={moveDrag}
+            onPointerUp={letGo}
+            onPointerCancel={letGo}
+          />
         ))}
       </div>
       <div className="book-nav">

@@ -184,7 +184,7 @@ This group effort showcased the power of predictive analytics in agriculture.
 export const cropTags = [
   "lstm", "random forest", "lasso regression", "feature engineering", "recurrent nns", "neural nets", "tensorflow", "python", "scikit-learn", "pandas", "data visualization"
 ];
-export const cropRepo = "https://github.com/nickr145/ml-crop-yield-prediction";
+// (no cropRepo: the repository is private)
 
 // Sigilstone
 export const sigilstoneTitle = "Sigilstone (SwiftUI)";
@@ -230,8 +230,8 @@ export const chessDescription =
 `
 Developed a fully functional chess engine in C++ emphasizing modular, object-oriented design principles. 
 The project demonstrates clean architecture through well-defined classes and interfaces for game logic, 
-piece behavior, move validation, and board state management. Each component—from piece types to move generators 
-to board representation—was designed as an independent, reusable module. This project showcases best practices 
+piece behavior, move validation, and board state management. Each component (from piece types to move generators 
+to board representation) was designed as an independent, reusable module. This project showcases best practices 
 in OOP modularization, including separation of concerns, encapsulation, and maintainable code organization.
 `
 export const chessTags = ["Clean Architecture", "Modular Design", "C++", "OOP", "Game Logic", "Software Engineering"];
