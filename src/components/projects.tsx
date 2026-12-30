@@ -48,7 +48,7 @@ export function Projects() {
                     )}
                   </div>
                   {paragraphs.length > 0 && (
-                    <Inkwell sr={`for ${name}`}>
+                    <Inkwell sr={`for ${name}`} farewell="Mischief managed.">
                       {(w) => paragraphs.map((para, i) => <p key={i}>{w(para.trim())}</p>)}
                     </Inkwell>
                   )}
